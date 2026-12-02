@@ -153,6 +153,15 @@ details.adult summary{cursor:pointer}
 .wd.err{background:var(--bad-soft);color:var(--bad);text-decoration:underline wavy var(--bad);text-underline-offset:6px}
 .wd.err .s{color:inherit!important}
 .wd.pace{background:var(--pace)}
+.wd.heard{background:var(--ok-soft)}
+.grade{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--bg);border-radius:16px;padding:14px 18px}
+.grade .num{font-family:var(--f-display);font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.grade.g-top .num{color:var(--ok)} .grade.g-mid .num{color:var(--sun)} .grade.g-low .num{color:var(--bad)}
+.grade b{font-family:var(--f-display);font-size:1.2rem}
+.listening{display:inline-flex;align-items:center;gap:8px;color:var(--bad);font-weight:700}
+.listening i{width:10px;height:10px;border-radius:50%;background:var(--bad);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.btn.on{border-color:var(--bad);color:var(--bad)}
 .wd.after{opacity:.35}
 .ruling .wd{opacity:.15}
 .ruling .wd.on{opacity:1}
@@ -423,6 +432,81 @@ function speak(text,opts={}){
 }
 function warnVoice(){if(TTS.warned)return;TTS.warned=true;toast('לא נמצא קול עברי במכשיר. מבוגר יכול להקריא במקום, או להתקין קול עברי בהגדרות המכשיר.',5000)}
 
+/* ---------- listening: speech to text ----------
+   Inside the Claude viewer the platform's dictation is used; when the file is opened
+   directly in a browser, the browser's own speech recognition (Chrome, Edge) is used. */
+const VOICE={api:null,kind:null,ready:false};
+const MIC='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const VOICE_ERR={not_granted:'אין הרשאה להשתמש במיקרופון. אפשר לאשר אותה בתפריט ההרשאות של הדף, ובינתיים לסמן ידנית.',
+  unavailable:'ההקשבה בעברית לא זמינה כאן. אפשר לסמן ידנית.',rate_limited:'ההקשבה תפוסה כרגע. נסו שוב בעוד רגע.',
+  upstream_error:'הייתה תקלה בזיהוי הדיבור. נסו שוב.'};
+function nativeDictation(SR){
+  const h={p:new Set(),f:new Set(),s:new Set()};let rec=null,want=false,state='idle',stopRes=[],lastErr=null;
+  const emit=(set,e)=>set.forEach(fn=>{try{fn(e)}catch(_){}});
+  const setState=(st,reason)=>{state=st;emit(h.s,reason?{state:st,reason}:{state:st})};
+  function make(){
+    rec=new SR();rec.lang='he-IL';rec.continuous=true;rec.interimResults=true;
+    rec.onresult=ev=>{let interim='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];
+      if(r.isFinal)emit(h.f,{text:' '+r[0].transcript.trim()});else interim+=r[0].transcript}emit(h.p,{text:interim})};
+    rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){want=false;lastErr='not_granted'}
+      else if(ev.error==='language-not-supported'){want=false;lastErr='unavailable'}};
+    rec.onend=()=>{if(want){try{rec.start();return}catch(e){}}const r=lastErr||'stopped';lastErr=null;setState('idle',r);stopRes.forEach(f=>f());stopRes=[]};
+  }
+  return {
+    start(){return new Promise((res,rej)=>{try{make();want=true;setState('starting');rec.onstart=()=>{setState('listening');res()};rec.start()}
+      catch(e){want=false;setState('idle','upstream_error');rej({code:'upstream_error',message:String(e)})}})},
+    stop(){return new Promise(res=>{if(state==='idle'||!rec)return res();want=false;stopRes.push(res);setState('finishing');try{rec.stop()}catch(e){res()}})},
+    active:()=>state!=='idle',
+    onPartial(fn){h.p.add(fn);return()=>h.p.delete(fn)},
+    onFinal(fn){h.f.add(fn);return()=>h.f.delete(fn)},
+    onState(fn){h.s.add(fn);if(state!=='idle')setTimeout(()=>fn({state}),0);return()=>h.s.delete(fn)}
+  };
+}
+async function initVoice(){
+  try{
+    if(window.claude&&typeof window.claude.use==='function'){
+      const d=await window.claude.use('dictation');if(d){VOICE.api=d;VOICE.kind='claude'}
+    } else {
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(SR){VOICE.api=nativeDictation(SR);VOICE.kind='native'}
+    }
+  }catch(e){}
+  VOICE.ready=true;voiceUI();
+}
+function voiceUI(){$$('[data-voice]').forEach(e=>e.hidden=!VOICE.api);$$('[data-novoice]').forEach(e=>e.hidden=!(VOICE.ready&&!VOICE.api))}
+/* Start listening. Must be called straight from a click, before anything is awaited. */
+function listen(cb){
+  const d=VOICE.api;let ended=false;
+  const end=r=>{if(ended)return;ended=true;subs.forEach(u=>{try{u()}catch(e){}});if(cb.onEnd)cb.onEnd(r)};
+  const subs=[d.onPartial(e=>cb.onPartial&&cb.onPartial(e.text)),d.onFinal(e=>cb.onFinal&&cb.onFinal(e.text)),
+    d.onState(e=>{if(cb.onState)cb.onState(e.state);if(e.state==='idle')end(e.reason)})];
+  (VOICE.kind==='claude'?d.start({language:'he'}):d.start()).catch(err=>end(err&&err.code||'upstream_error'));
+  return {stop:()=>d.stop()};
+}
+/* Compare heard words (unpointed, as speech recognition writes them) with the pointed text.
+   Spelling with or without ו/י (דֹּב = דוב, כִּסֵּא = כיסא) counts as the same word. */
+const normW=s=>base(String(s)).replace(/[^א-ת]/g,'').replace(/[ךםןףץ]/g,c=>FIN[c]);
+const skelW=s=>{const n=normW(s);return n.slice(0,1)+n.slice(1).replace(/[וי]/g,'')};
+const sameW=(exp,heard)=>{const a=normW(exp),b=normW(heard);return !!a&&!!b&&(a===b||skelW(exp)===skelW(heard))};
+const heardTokens=s=>String(s).split(/\s+/).filter(t=>normW(t));
+/* word-level alignment: for each expected word -> 'ok' | 'sub' (read differently) | 'skip' (not heard) */
+function alignWords(exp,heard){
+  const n=exp.length,m=heard.length;
+  const same=exp.map(e=>heard.map(h=>sameW(e,h)));
+  const D=[];for(let i=0;i<=n;i++){D.push(new Array(m+1).fill(0));D[i][0]=i}
+  for(let j=1;j<=m;j++)D[0][j]=j*.5;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)
+    D[i][j]=Math.min(D[i-1][j-1]+(same[i-1][j-1]?0:1),D[i-1][j]+1,D[i][j-1]+.5);
+  const st=new Array(n).fill('skip');let i=n,j=m;
+  while(i>0&&j>0){
+    const s=same[i-1][j-1];
+    if(D[i][j]===D[i-1][j-1]+(s?0:1)){st[i-1]=s?'ok':'sub';i--;j--}
+    else if(D[i][j]===D[i-1][j]+1){i--}
+    else j--;
+  }
+  return st;
+}
+
 /* ---------- progress ---------- */
 function award(n){S.stars+=n;const d=today();S.days[d]=(S.days[d]||0)+n;save();renderStars(true)}
 function stat(k,ok){const s=S.stats[k]||(S.stats[k]={c:0,t:0});s.t++;if(ok)s.c++;save()}
@@ -503,13 +587,14 @@ $('#openSettings').onclick=openSettings;
 const timers=new Set();
 function every(fn,ms){const id=setInterval(fn,ms);timers.add(id);return id}
 function later(fn,ms){const id=setTimeout(fn,ms);timers.add(id);return id}
-function stopAll(){timers.forEach(id=>{clearInterval(id);clearTimeout(id)});timers.clear();try{speechSynthesis.cancel()}catch(e){};document.onkeydown=null}
+function stopAll(){timers.forEach(id=>{clearInterval(id);clearTimeout(id)});timers.clear();try{speechSynthesis.cancel()}catch(e){};document.onkeydown=null;
+  try{if(VOICE.api&&VOICE.api.active())VOICE.api.stop().catch(()=>{})}catch(e){}}
 const VIEWS={home:viewHome,sounds:viewSounds,letters:viewLetters,syllables:viewSyll,words:viewWords,spelling:viewSpell,fluency:viewFluency,roots:viewRoots,progress:viewProgress,about:viewAbout};
 function route(){
   const h=(location.hash||'').slice(1);const v=VIEWS[h]?h:'home';
   stopAll();
   $$('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.v===v?'page':'false'));
-  const m=$('#main');m.innerHTML='';VIEWS[v](m);
+  const m=$('#main');m.innerHTML='';VIEWS[v](m);voiceUI();
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
@@ -527,7 +612,7 @@ function viewHome(m){
     ['syllables','בָּ','צירופים','אות ותנועה: בָּ, בִּי, בּוּ. לקרוא הברות בדיוק, ואחר כך גם מהר.',S.sprint?`שיא: ${S.sprint} בדקה`:'עוד לא התחלנו'],
     ['words','מִ','מילים','לקרוא מילים שמחולקות להברות צבעוניות, ולבחור את התמונה המתאימה.',acc('words')!=null?`דיוק ${acc('words')}%`:'עוד לא התחלנו'],
     ['spelling','כְּ','כתיבה','לשמוע מילה ולבנות אותה מאותיות. כתיבה מחזקת גם את הקריאה.',acc('spell')!=null?`דיוק ${acc('spell')}%`:'עוד לא התחלנו'],
-    ['fluency','שׁ','שטף','לקרוא את אותו קטע כמה פעמים, ואחר כך גם בקריאה מואצת עם שאלות הבנה.',best?`שיא: ${best} מילים לדקה`:'עוד לא התחלנו'],
+    ['fluency','שׁ','שטף','לקרוא קטע בקול: התוכנה מקשיבה, מסמנת טעויות ונותנת ציון. יש גם קריאה מואצת עם שאלות הבנה.',best?`שיא: ${best} מילים לדקה`:'עוד לא התחלנו'],
     ['roots','שֹׁ','שורשים','למצוא את השורש ואת משפחת המילים: כָּתַב, מִכְתָּב, כְּתִיבָה.',acc('roots')!=null?`דיוק ${acc('roots')}%`:'עוד לא התחלנו']
   ];
   m.innerHTML=`<section class="hero"><h1>מה נלמד היום?</h1>
@@ -718,10 +803,35 @@ function viewWords(m){
     const opts=shuffle([[word,emo],...shuffle(WORDS.filter(w=>w[0]!==word)).slice(0,2)]);
     const syl=syllables(word);
     stage.innerHTML=`<div class="paper center read" style="font-size:calc(var(--read-size) * 1.9)" id="wd">${syl.map((s,i)=>`<span class="s ${i%2?'sb':'sa'}" data-i="${i}" role="button" tabindex="0" style="cursor:pointer">${s}</span>`).join('')}</div>
+      <div class="row" style="justify-content:center" data-voice hidden><button class="btn" id="mic" type="button">${MIC} <span>קראו את המילה בקול</span></button></div>
+      <p class="center feedback" id="vfb" aria-live="polite"></p>
       <p class="center">איזו תמונה מתאימה למילה?</p>
       <div class="opts" style="max-width:420px;margin-inline:auto;width:100%">${opts.map(o=>`<button type="button" class="opt emo" data-a="${o[0]}" aria-label="תמונה">${o[1]}</button>`).join('')}</div>
       <p class="feedback center" id="fb"></p>`;
     $$('#wd .s').forEach(s=>{const f=()=>speak(s.textContent);s.onclick=f;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+    voiceUI();
+    /* read the word aloud: speech recognition checks it */
+    let sess=null,vTried=false,vDone=false;
+    const mic=$('#mic'),vfb=$('#vfb');
+    mic.onclick=()=>{
+      if(sess){sess.stop().catch(()=>{});return}
+      if(vDone)return;
+      let got='';
+      sess=listen({
+        onPartial:t=>{if(t)vfb.textContent='שומע: '+t},
+        onFinal:t=>{got+=t;if(sess)sess.stop().catch(()=>{})},
+        onState:s=>{mic.classList.toggle('on',s!=='idle');mic.lastChild.textContent=s==='idle'?'קראו את המילה בקול':'מקשיב... (לחצו לעצירה)'},
+        onEnd:r=>{sess=null;
+          if(VOICE_ERR[r]){vfb.className='center feedback bad';vfb.textContent=VOICE_ERR[r];return}
+          if(!got.trim()){vfb.className='center feedback';vfb.textContent='לא שמעתי. נסו שוב, בקול ובבירור.';return}
+          const ok=heardTokens(got).some(h=>sameW(word,h));
+          if(!vTried){stat('voice',ok);vTried=true}
+          vfb.className='center feedback '+(ok?'ok':'bad');
+          vfb.textContent=ok?`שמעתי "${got.trim()}". ${pick(PRAISE)}`:`שמעתי "${got.trim()}". נסו שוב: קראו לאט, הברה אחרי הברה.`;
+          if(ok){vDone=true;award(1);mic.disabled=true}
+        }});
+      later(()=>{if(sess)sess.stop().catch(()=>{})},8000);
+    };
     let tries=0;
     $$('.opt',stage).forEach(b=>b.onclick=()=>{
       tries++;const fb=$('#fb');
@@ -745,7 +855,7 @@ function viewWords(m){
 function viewFluency(m){
   const list=()=>{
     stopAll();
-    m.innerHTML=`<header class="vh"><h2>שטף</h2><p>קוראים את אותו קטע שלוש או ארבע פעמים, ובכל פעם מודדים כמה מילים נקראו נכון בדקה. כך רואים שהקריאה נעשית מהירה ובטוחה יותר.</p></header>
+    m.innerHTML=`<header class="vh"><h2>שטף</h2><p>קוראים את אותו קטע שלוש או ארבע פעמים, ובכל פעם מודדים כמה מילים נקראו נכון בדקה. כך רואים שהקריאה נעשית מהירה ובטוחה יותר. עם "הקשבה אוטומטית" התוכנה מקשיבה לקריאה, מסמנת את הטעויות ונותנת ציון.</p></header>
       <div class="plist">${PASSAGES.map(p=>{const at=S.flu[p.id]||[];const b=at.length?Math.max(...at.map(a=>a.w)):0;const n=p.text.split(/\s+/).length;
         return `<button type="button" class="pcard" data-p="${p.id}"><span class="lvl" aria-label="רמה ${p.lvl}">${[1,2,3,4,5].map(i=>`<i class="${i<=p.lvl?'on':''}"></i>`).join('')}</span><h3>${p.title}</h3>
         <span class="muted small">${n} מילים · ${at.length?`${at.length} קריאות · שיא ${b} מילים לדקה`:'עוד לא נקרא'}</span></button>`}).join('')}</div>
@@ -772,7 +882,9 @@ function viewFluency(m){
       <div class="seg" id="mseg"><button type="button" data-m="self">קריאה בקצב שלי</button><button type="button" data-m="acc">קריאה מואצת</button></div>
       <section class="desk stack">
        <div class="toolbar"><div class="row"><button class="btn primary lg" id="go" type="button">התחלת קריאה</button><span class="timer" id="clock">0:00</span></div>
-        <div class="row" id="tools"><button class="chip" id="rul" type="button" aria-pressed="false">סרגל שורה</button>
+        <div class="row" id="tools"><button class="chip" id="lis" type="button" data-voice hidden aria-pressed="${S.listen!==false}">${MIC} הקשבה אוטומטית</button>
+         <span class="small muted" data-novoice hidden>הקשבה אוטומטית לא זמינה בדפדפן הזה</span>
+         <button class="chip" id="rul" type="button" aria-pressed="false">סרגל שורה</button>
          <button class="chip" id="pace" type="button" aria-pressed="false">קצב מנחה</button>
          <label class="small muted" for="pw">מילים לדקה</label><select id="pw">${[15,20,30,40,50,60,80].map(v=>`<option ${v===(S.pw||30)?'selected':''}>${v}</option>`).join('')}</select></div></div>
        <p class="note" id="hint"></p>
@@ -781,8 +893,10 @@ function viewFluency(m){
        <div id="result"></div>
       </section>`;
     $('#back').onclick=list;
+    voiceUI();
+    $('#lis').onclick=e=>{if(running)return;S.listen=S.listen===false;save();e.currentTarget.setAttribute('aria-pressed',S.listen!==false)};
     const box=$('#ptext'),words=$$('.wd',box);
-    let running=false,t0=0,errs=new Set(),endIdx=N,picking=false,ruler=false,line=0,pacer=null,clockId=null,lastSec=0;
+    let running=false,t0=0,errs=new Set(),endIdx=N,picking=false,ruler=false,line=0,pacer=null,clockId=null,lastSec=0,fixing=false;
 
     /* mode: self-paced reading, or accelerated reading (text fades in reading direction) */
     function baseRate(){
@@ -801,11 +915,12 @@ function viewFluency(m){
         go.textContent='התחלת קריאה מואצת'}
     }
     $('#mseg').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
-    function resetText(){words.forEach(w=>w.classList.remove('err','after','gone','pace'))}
+    function resetText(){words.forEach(w=>w.classList.remove('err','after','gone','pace','heard'))}
 
     box.onclick=e=>{const w=e.target.closest('.wd');if(!w||mode==='acc')return;const i=Number(w.dataset.i);
       if(picking){endIdx=i+1;picking=false;words.forEach((x,j)=>x.classList.toggle('after',j>=endIdx));show(lastSec);return}
       if(running){errs.has(i)?errs.delete(i):errs.add(i);w.classList.toggle('err')}
+      else if(fixing&&i<endIdx){errs.has(i)?errs.delete(i):errs.add(i);w.classList.toggle('err');show(lastSec,false)}
       else speak(w.dataset.w)};
     // ruler
     function lines(){const out=[];let cur=null;words.forEach(w=>{const t=w.offsetTop;if(!cur||Math.abs(t-cur.t)>8){cur={t,ws:[]};out.push(cur)}cur.ws.push(w)});return out}
@@ -826,37 +941,89 @@ function viewFluency(m){
 
     $('#go').onclick=()=>{ mode==='acc'?runAcc():runSelf() };
 
+    /* self-paced reading; with listening on, speech recognition marks the errors */
+    let voiceSess=null,usedVoice=false,heardF='',heardP='',voiceNone=false;
+    const expWords=words.map(w=>w.dataset.w);
+    const listenOn=()=>!!VOICE.api&&S.listen!==false;
+    function liveMark(){
+      const st=alignWords(expWords,heardTokens(heardF+' '+heardP));
+      words.forEach((w,i)=>w.classList.toggle('heard',st[i]==='ok'));
+    }
     function runSelf(){
       const go=$('#go');
-      if(!running){running=true;errs.clear();endIdx=N;picking=false;resetText();$('#result').innerHTML='';
+      if(!running){
+        usedVoice=false;voiceNone=false;heardF='';heardP='';fixing=false;
+        if(listenOn()){                       // must start inside the click, before anything else
+          usedVoice=true;
+          voiceSess=listen({
+            onPartial:t=>{heardP=t;if(running)liveMark()},
+            onFinal:t=>{heardF+=t;heardP='';if(running)liveMark()},
+            onEnd:r=>{voiceSess=null;
+              if(running){usedVoice=false;words.forEach(w=>w.classList.remove('heard'));
+                $('#hint').textContent=(VOICE_ERR[r]||'ההקשבה הופסקה.')+' המבוגר יכול להקיש על מילים שנקראו בטעות.'}}
+          });
+        }
+        running=true;errs.clear();endIdx=N;picking=false;resetText();$('#result').innerHTML='';
         t0=Date.now();go.textContent='סיום קריאה';go.classList.replace('primary','warn');
-        $('#hint').textContent='קוראים עכשיו. הקישו על מילה שנקראה בטעות. בסוף לוחצים על "סיום קריאה".';
+        $('#hint').innerHTML=usedVoice?'<span class="listening"><i></i>מקשיב לקריאה</span> קוראים בקול ובבירור. בסוף לוחצים על "סיום קריאה".'
+          :'קוראים עכשיו. הקישו על מילה שנקראה בטעות. בסוף לוחצים על "סיום קריאה".';
         clockId=every(tick,250);
       } else {
         running=false;clearInterval(clockId);timers.delete(clockId);lastSec=Math.max(1,(Date.now()-t0)/1000);
-        go.textContent='קריאה נוספת';go.classList.replace('warn','primary');$('#hint').textContent=HINT_SELF;
-        show(lastSec,true);
+        go.textContent='קריאה נוספת';go.classList.replace('warn','primary');
+        if(usedVoice){
+          go.disabled=true;$('#hint').textContent='בודק את הקריאה...';
+          (voiceSess?voiceSess.stop():Promise.resolve()).catch(()=>{}).then(()=>{
+            go.disabled=false;$('#hint').textContent=HINT_SELF;scoreVoice();show(lastSec,true)});
+        } else {$('#hint').textContent=HINT_SELF;show(lastSec,true)}
       }
     }
+    function scoreVoice(){
+      const st=alignWords(expWords,heardTokens(heardF));
+      let last=-1;st.forEach((s,i)=>{if(s!=='skip')last=i});
+      errs.clear();words.forEach(w=>w.classList.remove('heard','err','after'));
+      if(last<0){voiceNone=true;return}
+      endIdx=last+1;
+      st.forEach((s,i)=>{if(i<endIdx&&s!=='ok'){errs.add(i);words[i].classList.add('err')}});
+      words.forEach((w,j)=>w.classList.toggle('after',j>=endIdx));
+    }
+    /* reading score = accuracy, with the usual reading-level bands (95% / 90%) */
+    function gradeOf(a){
+      if(a>=95)return['g-top','מצוין','קריאה מדויקת. הקטע מתאים לקריאה עצמאית.'];
+      if(a>=90)return['g-mid','טוב','הקטע מתאים לתרגול. עוד קריאה או שתיים, והוא יהיה שוטף.'];
+      return['g-low','צריך עוד תרגול','הקטע עדיין קשה. כדאי לקרוא אותו שוב יחד, או לבחור קטע קל יותר.'];
+    }
     function show(sec,isNew){
+      if(voiceNone){
+        $('#result').innerHTML=`<div class="stack" style="gap:12px;border-top:1px solid var(--line);padding-top:16px">
+          <p class="feedback bad">לא נשמעה קריאה, ולכן אין ציון.</p><p class="muted">בדקו שהמיקרופון פועל וקוראים בקול ובבירור, ונסו שוב. אפשר גם לכבות את "הקשבה אוטומטית" ולסמן טעויות ידנית.</p></div>`;
+        return;
+      }
       const e=[...errs].filter(i=>i<endIdx).length,n=endIdx;
       const wcpm=Math.round((n-e)/(sec/60)),accp=Math.round(100*(n-e)/Math.max(1,n));
       const arr=S.flu[p.id]||(S.flu[p.id]=[]);
-      const rec={d:today(),w:wcpm,a:accp,s:Math.round(sec*N/Math.max(1,n))};
-      if(isNew){arr.push(rec);award(accp>=95?3:accp>=85?2:1)} else if(arr.length) arr[arr.length-1]=rec;
+      const rec={d:today(),w:wcpm,a:accp,s:Math.round(sec*N/Math.max(1,n)),v:usedVoice?1:0};
+      if(isNew){arr.push(rec);award(accp>=95?3:accp>=90?2:1);if(usedVoice)stat('vread',accp>=95)} else if(arr.length) arr[arr.length-1]=rec;
       save();
       const prev=arr.length>1?arr[arr.length-2].w:null;
+      const g=gradeOf(accp);
       $('#result').innerHTML=`<div class="stack" style="gap:14px;border-top:1px solid var(--line);padding-top:16px">
-        <div class="res"><div class="tile"><b>${wcpm}</b><span>מילים נכונות לדקה</span></div><div class="tile"><b>${accp}%</b><span>דיוק</span></div>
+        <div class="grade ${g[0]}"><span class="num">${accp}</span><div><b>${g[1]}</b><p class="muted small">ציון הקריאה: אחוז המילים שנקראו נכון. ${g[2]}</p></div></div>
+        <div class="res"><div class="tile"><b>${wcpm}</b><span>מילים נכונות לדקה</span></div>
         <div class="tile"><b>${n-e}/${n}</b><span>מילים נכונות</span></div><div class="tile"><b>${Math.round(sec)}</b><span>שניות</span></div></div>
-        <p>${prev==null?'זו הקריאה הראשונה של הקטע. קראו אותו שוב, וראו איך הקריאה משתפרת.':wcpm>prev?`${pick(PRAISE)} שיפור של ${wcpm-prev} מילים לדקה מהקריאה הקודמת.`:'קריאה יפה. בקריאה הבאה נסו לקרוא קצת יותר ברצף.'}
+        <p>${prev==null?'זו הקריאה הראשונה של הקטע. קראו אותו שוב, וראו איך הקריאה משתפרת.':wcpm>prev?`${pick(PRAISE)} שיפור של ${wcpm-prev} מילים לדקה מהקריאה הקודמת.`:'בקריאה הבאה נסו לקרוא קצת יותר ברצף.'}
         ${accp<90?' כדאי לתרגל שוב את המילים שסומנו: הקישו עליהן כדי לשמוע אותן.':''}
         ${p.q&&arr.length>=2?' אחרי כמה קריאות כדאי לנסות גם "קריאה מואצת".':''}</p>
-        <div class="row"><button class="btn" id="stopMid" type="button">הקריאה נעצרה באמצע?</button>${p.q?'<button class="btn primary" id="askQ" type="button">שאלות הבנה</button>':''}</div>
+        ${usedVoice?`<p class="note">הטעויות סומנו לפי זיהוי דיבור, והוא יכול לטעות: לפעמים הוא "מתקן" מילה שנקראה לא נכון, ולפעמים לא מזהה מילה שנקראה נכון. המבוגר יכול לתקן את הסימון והציון יתעדכן.</p>
+          <details class="adult"><summary>מה נשמע</summary><p id="heardTxt" class="read" style="font-size:1.2rem;line-height:1.8"></p></details>`:''}
+        <div class="row"><button class="chip" id="fixB" type="button" aria-pressed="${fixing}">תיקון סימונים</button><button class="btn" id="stopMid" type="button">הקריאה נעצרה באמצע?</button>${p.q?'<button class="btn primary" id="askQ" type="button">שאלות הבנה</button>':''}</div>
         <div id="qhost"></div>
         ${chart(arr)}</div>`;
+      if(usedVoice)$('#heardTxt').textContent=heardF.trim()||'—';
+      $('#fixB').onclick=ev=>{fixing=!fixing;ev.currentTarget.setAttribute('aria-pressed',fixing);
+        if(fixing)toast('הקישו על מילה כדי לסמן או לבטל טעות',2600)};
       $('#stopMid').onclick=()=>{picking=true;toast('הקישו על המילה האחרונה שנקראה',2600)};
-      if(p.q)$('#askQ').onclick=e=>{e.currentTarget.disabled=true;questions(p,$('#qhost'))};
+      if(p.q)$('#askQ').onclick=ev=>{ev.currentTarget.disabled=true;questions(p,$('#qhost'))};
     }
 
     /* Accelerated reading: words fade in reading order at the child's own rate (times a factor
@@ -910,7 +1077,7 @@ function chart(arr){
 /* ---------- progress ---------- */
 function viewProgress(m){
   const daysN=Object.keys(S.days).length;
-  const rows=[['first','צליל פותח'],['count','ספירת הברות'],['blend','חיבור הברות'],['find','מציאת אותיות'],['syll','צירופים'],['words','קריאת מילים'],['spell','כתיבת מילים'],['compr','שאלות הבנה'],['roots','שורשים']];
+  const rows=[['first','צליל פותח'],['count','ספירת הברות'],['blend','חיבור הברות'],['find','מציאת אותיות'],['syll','צירופים'],['words','קריאת מילים'],['spell','כתיבת מילים'],['voice','מילים בקול (הקשבה)'],['vread','קטעים בציון 95 ומעלה (הקשבה)'],['compr','שאלות הבנה'],['roots','שורשים']];
   const barsHTML=rs=>`<div class="bars">${rs.map(([k,n])=>{const s=S.stats[k];const p=s&&s.t?Math.round(100*s.c/s.t):0;
       return `<div class="barrow"><span>${n}</span><span class="track"><i style="width:${p}%;${p>=90?'background:var(--ok)':''}"></i></span><span class="v">${s&&s.t?p+'% · '+s.t:'—'}</span></div>`}).join('')}</div>`;
   const vrows=VGROUPS.map(v=>['v:'+v.id,`<span class="read" style="font-size:1.3rem;letter-spacing:0;word-spacing:normal">${v.name}</span>`]);
@@ -1094,6 +1261,7 @@ function viewAbout(m){
     <li><b>שורשים ומשפחות מילים:</b> תוכנית של 12 שבועות לקוראים מתקשים בכיתה ה׳, שלימדה לזהות, לפרק ולבנות מילים לפי המבנה שלהן, שיפרה את דיוק הקריאה ואת ההבנה. לכן נוסף שלב "שורשים".<div class="cite">${L('https://econpapers.repec.org/RePEc:taf:vjerxx:v:112:y:2019:i:3:p:357-366','Vaknin-Nusbaum & Raveh, 2019')}</div></li>
     <li><b>שורות קצרות:</b> קריאה עם מעט מילים בכל שורה הגבירה את מהירות הקריאה של קוראים מתקשים ב־27% והפחיתה מאוד את החזרות של העין אחורה, בלי לפגוע בהבנה. לכן נוספה בהגדרות האפשרות לקבוע רוחב שורה.<div class="cite">${L('https://pmc.ncbi.nlm.nih.gov/articles/PMC3776763','Schneps et al., 2013')}</div></li>
     <li><b>ריווח בין אותיות:</b> מחקר אחד מצא שריווח רחב שיפר את הקריאה של ילדים דיסלקטים, אבל ניסיונות לשחזר את הממצא הצליחו רק בחלקם. לכן הריווח הוא הגדרה שכדאי לנסות, ולא ברירת מחדל קבועה.<div class="cite">${L('https://pubmed.ncbi.nlm.nih.gov/22665803/','Zorzi et al., 2012')}; Łuniewska et al., 2022</div></li>
+    <li><b>הקשבה אוטומטית וציון:</b> התוכנה ממירה את הקריאה בקול לטקסט, משווה אותו לקטע מילה אחרי מילה, ומסמנת מילים שנקראו אחרת או דולגו. הציון הוא אחוז המילים שנקראו נכון. הגבולות לפי המקובל בהוראת קריאה: 95% ומעלה זו קריאה עצמאית, 90% עד 94% קטע שמתאים לתרגול, ומתחת ל־90% הקטע עדיין קשה. זיהוי דיבור יכול לטעות, במיוחד אצל ילדים, ולפעמים הוא "מתקן" מילה שנקראה לא נכון. לכן המבוגר יכול לתקן כל סימון, והציון מתעדכן. התוכנה לא שומעת שגיאות בניקוד שלא משנות את המילה, ולא בודקת הטעמה ואינטונציה.<div class="cite">Betts, 1946 (רמות קריאה)</div></li>
     <li><b>גופנים מיוחדים לדיסלקטים</b> לא הראו יתרון במחקרים מבוקרים. לכן התוכנה מציעה גופנים נקיים.<div class="cite">Wery & Diliberto, 2017; Kuster et al., 2018</div></li>
     <li><b>חזרה מרווחת:</b> פריט שנקרא בטעות חוזר מהר, ופריט שנקרא נכון כמה פעמים חוזר לעתים רחוקות יותר.</li>
    </ul>
@@ -1110,6 +1278,6 @@ function viewAbout(m){
 }
 
 /* ---------- boot ---------- */
-applySettings();renderStars();route();
+applySettings();renderStars();route();initVoice();
 })();
 </script>
