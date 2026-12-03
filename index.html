@@ -227,6 +227,21 @@ input[type=text]:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 
 .gblank{display:inline-block;width:.9em;height:1em;border:2px dashed var(--sun);border-radius:6px;vertical-align:-.12em;margin-inline:2px}
 .gopts .qopt{min-width:96px}
 
+/* aramaic */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.acard{position:relative;font:inherit;display:grid;gap:2px;justify-items:center;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 10px;cursor:pointer;color:var(--ink);box-shadow:var(--shadow-sm)}
+.acard:hover{border-color:var(--accent)}
+.acard b{font-size:1.7rem;letter-spacing:0;word-spacing:normal;line-height:1.4;font-weight:500}
+.acard span{color:var(--muted);font-size:.92rem}
+.acard.known{border-color:var(--ok);background:var(--ok-soft)}
+.kn-badge{position:absolute;top:6px;inset-inline-end:8px;font-style:normal;color:var(--ok);font-weight:700}
+.aw{cursor:pointer;border-radius:6px}
+.aw.kn{text-decoration:underline dotted var(--accent);text-decoration-thickness:2px;text-underline-offset:.35em}
+.aw.sel{background:var(--pace)}
+.gloss{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--accent-soft);border-radius:var(--r-md);padding:12px 16px}
+.gloss .gw{font-size:2rem;letter-spacing:0;line-height:1.3}
+.qopt.heb{font-family:var(--f-ui);font-size:1.1rem}
+
 /* students */
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .scard{display:grid;gap:14px;align-content:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-sm)}
@@ -394,6 +409,7 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px;background:va
       <a class="nl" data-v="fluency" href="#fluency"><span class="ni" aria-hidden="true">שׁ</span>שטף<span class="nn">6</span></a>
       <a class="nl" data-v="roots" href="#roots"><span class="ni" aria-hidden="true">שֹׁ</span>שורשים<span class="nn">7</span></a>
       <a class="nl" data-v="grammar" href="#grammar"><span class="ni" aria-hidden="true">דְּ</span>דקדוק<span class="nn">8</span></a>
+      <a class="nl" data-v="aramaic" href="#aramaic"><span class="ni" aria-hidden="true">תָּא</span>ארמית לגמרא<span class="nn">9</span></a>
       <span class="nsec">למבוגר</span>
       <a class="nl" data-v="progress" href="#progress"><span class="ni" data-i="chart"></span>התקדמות</a>
       <a class="nl" data-v="students" href="#students"><span class="ni" data-i="users"></span>תלמידים</a>
@@ -608,6 +624,20 @@ const PASSAGES=[
  {id:'p4',title:'מן הפרח אל הדבש',lvl:4,text:'בַּחֹרֶף יוֹרֵד גֶּשֶׁם. הָאֲדָמָה שׁוֹתָה אֶת הַמַּיִם. בָּאָבִיב צוֹמְחִים פְּרָחִים בַּגִּנָּה. דְּבוֹרִים עָפוֹת מִפֶּרַח לְפֶרַח וְאוֹסְפוֹת צוּף. מִן הַצּוּף הֵן עוֹשׂוֹת דְּבַשׁ מָתוֹק.'},
  {id:'p5',title:'יוסף עוזר',lvl:5,text:'יוֹסֵף הָלַךְ לְבֵית הַסֵּפֶר. בַּדֶּרֶךְ רָאָה אִישׁ זָקֵן שֶׁנָּשָׂא סַל כָּבֵד. יוֹסֵף נִגַּשׁ וְאָמַר: אֶפְשָׁר לַעֲזֹר לְךָ? הָאִישׁ חִיֵּךְ וְנָתַן לוֹ אֶת הַסַּל. יַחַד הֵם הָלְכוּ עַד הַבַּיִת. הָאִישׁ אָמַר: תּוֹדָה רַבָּה, יֶלֶד טוֹב! יוֹסֵף הִרְגִּישׁ שָׂמֵחַ כָּל הַיּוֹם.'}
 ];
+/* Tehillim: Tanach with nikud (tanach.us, public domain). Mishna and Gemara: William Davidson edition
+   (Koren–Steinsaltz), vocalized by Dicta, via Sefaria, CC-BY-NC. Both from the Sefaria export. */
+PASSAGES.push(
+ {"id": "t1", "grp": "tehillim", "title": "פרק א׳ – אשרי האיש", "lvl": 4, "text": "אַשְׁרֵי־הָאִישׁ אֲשֶׁר לֹא הָלַךְ בַּעֲצַת רְשָׁעִים וּבְדֶרֶךְ חַטָּאִים לֹא עָמָד וּבְמוֹשַׁב לֵצִים לֹא יָשָׁב׃ כִּי אִם בְּתוֹרַת יְהוָה חֶפְצוֹ וּבְתוֹרָתוֹ יֶהְגֶּה יוֹמָם וָלָיְלָה׃ וְהָיָה כְּעֵץ שָׁתוּל עַל־פַּלְגֵי מָיִם אֲשֶׁר פִּרְיוֹ יִתֵּן בְּעִתּוֹ וְעָלֵהוּ לֹא־יִבּוֹל וְכֹל אֲשֶׁר־יַעֲשֶׂה יַצְלִיחַ׃ לֹא־כֵן הָרְשָׁעִים כִּי אִם־כַּמֹּץ אֲשֶׁר־תִּדְּפֶנּוּ רוּחַ׃ עַל־כֵּן לֹא־יָקֻמוּ רְשָׁעִים בַּמִּשְׁפָּט וְחַטָּאִים בַּעֲדַת צַדִּיקִים׃ כִּי־יוֹדֵעַ יְהוָה דֶּרֶךְ צַדִּיקִים וְדֶרֶךְ רְשָׁעִים תֹּאבֵד׃"},
+ {"id": "t15", "grp": "tehillim", "title": "פרק ט״ו – מי יגור באהלך", "lvl": 4, "text": "מִזְמוֹר לְדָוִד יְהֹוָה מִי־יָגוּר בְּאָהֳלֶךָ מִי־יִשְׁכֹּן בְּהַר קָדְשֶׁךָ׃ הוֹלֵךְ תָּמִים וּפֹעֵל צֶדֶק וְדֹבֵר אֱמֶת בִּלְבָבוֹ׃ לֹא־רָגַל עַל־לְשֹׁנוֹ לֹא־עָשָׂה לְרֵעֵהוּ רָעָה וְחֶרְפָּה לֹא־נָשָׂא עַל־קְרֹבוֹ׃ נִבְזֶה בְּעֵינָיו נִמְאָס וְאֶת־יִרְאֵי יְהוָה יְכַבֵּד נִשְׁבַּע לְהָרַע וְלֹא יָמִר׃ כַּסְפּוֹ לֹא־נָתַן בְּנֶשֶׁךְ וְשֹׁחַד עַל־נָקִי לֹא לָקָח עֹשֵׂה־אֵלֶּה לֹא יִמּוֹט לְעוֹלָם׃"},
+ {"id": "t23", "grp": "tehillim", "title": "פרק כ״ג – מזמור לדוד", "lvl": 4, "text": "מִזְמוֹר לְדָוִד יְהוָה רֹעִי לֹא אֶחְסָר׃ בִּנְאוֹת דֶּשֶׁא יַרְבִּיצֵנִי עַל־מֵי מְנֻחוֹת יְנַהֲלֵנִי׃ נַפְשִׁי יְשׁוֹבֵב יַנְחֵנִי בְמַעְגְּלֵי־צֶדֶק לְמַעַן שְׁמוֹ׃ גַּם כִּי־אֵלֵךְ בְּגֵיא צַלְמָוֶת לֹא־אִירָא רָע כִּי־אַתָּה עִמָּדִי שִׁבְטְךָ וּמִשְׁעַנְתֶּךָ הֵמָּה יְנַחֲמֻנִי׃ תַּעֲרֹךְ לְפָנַי שֻׁלְחָן נֶגֶד צֹרְרָי דִּשַּׁנְתָּ בַשֶּׁמֶן רֹאשִׁי כּוֹסִי רְוָיָה׃ אַךְ טוֹב וָחֶסֶד יִרְדְּפוּנִי כָּל־יְמֵי חַיָּי וְשַׁבְתִּי בְּבֵית־יְהוָה לְאֹרֶךְ יָמִים׃"},
+ {"id": "t100", "grp": "tehillim", "title": "פרק ק׳ – מזמור לתודה", "lvl": 4, "text": "מִזְמוֹר לְתוֹדָה הָרִיעוּ לַיהוָה כָּל־הָאָרֶץ׃ עִבְדוּ אֶת־יְהוָה בְּשִׂמְחָה בֹּאוּ לְפָנָיו בִּרְנָנָה׃ דְּעוּ כִּי־יְהוָה הוּא אֱלֹהִים הוּא־עָשָׂנוּ וְלוֹ אֲנַחְנוּ עַמּוֹ וְצֹאן מַרְעִיתוֹ׃ בֹּאוּ שְׁעָרָיו בְּתוֹדָה חֲצֵרֹתָיו בִּתְהִלָּה הוֹדוּ־לוֹ בָּרֲכוּ שְׁמוֹ׃ כִּי־טוֹב יְהֹוָה לְעוֹלָם חַסְדּוֹ וְעַד־דֹּר וָדֹר אֱמוּנָתוֹ׃"},
+ {"id": "t121", "grp": "tehillim", "title": "פרק קכ״א – שיר למעלות", "lvl": 4, "text": "שִׁיר לַמַּעֲלוֹת אֶשָּׂא עֵינַי אֶל־הֶהָרִים מֵאַיִן יָבֹא עֶזְרִי׃ עֶזְרִי מֵעִם יְהוָה עֹשֵׂה שָׁמַיִם וָאָרֶץ׃ אַל־יִתֵּן לַמּוֹט רַגְלֶךָ אַל־יָנוּם שֹׁמְרֶךָ׃ הִנֵּה לֹא־יָנוּם וְלֹא יִישָׁן שׁוֹמֵר יִשְׂרָאֵל׃ יְהוָה שֹׁמְרֶךָ יְהוָה צִלְּךָ עַל־יַד יְמִינֶךָ׃ יוֹמָם הַשֶּׁמֶשׁ לֹא־יַכֶּכָּה וְיָרֵחַ בַּלָּיְלָה׃ יְהוָה יִשְׁמָרְךָ מִכָּל־רָע יִשְׁמֹר אֶת־נַפְשֶׁךָ׃ יְהוָה יִשְׁמָר־צֵאתְךָ וּבוֹאֶךָ מֵעַתָּה וְעַד־עוֹלָם׃"},
+ {"id": "t150", "grp": "tehillim", "title": "פרק ק״נ – הללויה", "lvl": 4, "text": "הַלְלוּ יָהּ הַלְלוּ־אֵל בְּקָדְשׁוֹ הַלְלוּהוּ בִּרְקִיעַ עֻזּוֹ׃ הַלְלוּהוּ בִגְבוּרֹתָיו הַלְלוּהוּ כְּרֹב גֻּדְלוֹ׃ הַלְלוּהוּ בְּתֵקַע שׁוֹפָר הַלְלוּהוּ בְּנֵבֶל וְכִנּוֹר׃ הַלְלוּהוּ בְתֹף וּמָחוֹל הַלְלוּהוּ בְּמִנִּים וְעוּגָב׃ הַלְלוּהוּ בְצִלְצְלֵי־שָׁמַע הַלְלוּהוּ בְּצִלְצְלֵי תְרוּעָה׃ כֹּל הַנְּשָׁמָה תְּהַלֵּל יָהּ הַלְלוּ־יָהּ׃"},
+ {"id": "g1", "grp": "gemara", "title": "ברכות ב. – משנה: מאימתי", "lvl": 5, "text": "מֵאֵימָתַי קוֹרִין אֶת שְׁמַע בָּעֲרָבִין? מִשָּׁעָה שֶׁהַכֹּהֲנִים נִכְנָסִים לֶאֱכוֹל בִּתְרוּמָתָן. עַד סוֹף הָאַשְׁמוּרָה הָרִאשׁוֹנָה. דִּבְרֵי רַבִּי אֱלִיעֶזֶר. וַחֲכָמִים אוֹמְרִים: עַד חֲצוֹת. רַבָּן גַּמְלִיאֵל אוֹמֵר עַד שֶׁיַּעֲלֶה עַמּוּד הַשַּׁחַר."},
+ {"id": "g2", "grp": "gemara", "title": "ברכות ב. – גמרא: תנא היכא קאי", "lvl": 5, "text": "תַּנָּא הֵיכָא קָאֵי דְּקָתָנֵי ״מֵאֵימָתַי״? וְתוּ: מַאי שְׁנָא דְּתָנֵי בְּעַרְבִית בְּרֵישָׁא? לִתְנֵי דְּשַׁחֲרִית בְּרֵישָׁא! תַּנָּא אַקְּרָא קָאֵי, דִּכְתִיב: ״בְּשָׁכְבְּךָ וּבְקוּמֶךָ״. וְהָכִי קָתָנֵי: זְמַן קְרִיאַת שְׁמַע דִּשְׁכִיבָה אֵימַת? — מִשָּׁעָה שֶׁהַכֹּהֲנִים נִכְנָסִין לֶאֱכוֹל בִּתְרוּמָתָן. וְאִי בָּעֵית אֵימָא: יָלֵיף מִבְּרִיָּיתוֹ שֶׁל עוֹלָם, דִּכְתִיב: ״וַיְהִי עֶרֶב וַיְהִי בֹקֶר יוֹם אֶחָד״."},
+ {"id": "g3", "grp": "gemara", "title": "בבא מציעא ב. – משנה: שנים אוחזין", "lvl": 5, "text": "שְׁנַיִם אוֹחֲזִין בְּטַלִּית, זֶה אוֹמֵר: ״אֲנִי מְצָאתִיהָ״, וְזֶה אוֹמֵר: ״אֲנִי מְצָאתִיהָ״. זֶה אוֹמֵר: ״כּוּלָּהּ שֶׁלִּי״, וְזֶה אוֹמֵר: ״כּוּלָּהּ שֶׁלִּי״. זֶה יִשָּׁבַע שֶׁאֵין לוֹ בָּהּ פָּחוֹת מֵחֶצְיָהּ, וְזֶה יִשָּׁבַע שֶׁאֵין לוֹ בָּהּ פָּחוֹת מֵחֶצְיָהּ – וְיַחְלוֹקוּ."},
+ {"id": "g4", "grp": "gemara", "title": "בבא מציעא ב. – גמרא: למה לי למתנא", "lvl": 5, "text": "לְמָה לִי לְמִתְנָא זֶה אוֹמֵר אֲנִי מְצָאתִיהָ וְזֶה אוֹמֵר אֲנִי מְצָאתִיהָ, זֶה אוֹמֵר כּוּלָּהּ שֶׁלִּי וְזֶה אוֹמֵר כּוּלָּהּ שֶׁלִּי? לִיתְנֵי חֲדָא! חֲדָא קָתָנֵי: זֶה אוֹמֵר אֲנִי מְצָאתִיהָ וְכוּלָּהּ שֶׁלִּי, וְזֶה אוֹמֵר אֲנִי מְצָאתִיהָ וְכוּלָּהּ שֶׁלִּי. וְלִיתְנֵי ״אֲנִי מְצָאתִיהָ״, וַאֲנָא יָדַעְנָא דְּכוּלָּהּ שֶׁלִּי! אִי תְּנָא ״אֲנִי מְצָאתִיהָ״, הֲוָה אָמֵינָא: מַאי ״מְצָאתִיהָ״ – רְאִיתִיהָ. אַף עַל גַּב דְּלָא אֲתַאי לִידֵיהּ – בִּרְאִיָּה בְּעָלְמָא קָנֵי, תְּנָא: ״כּוּלָּהּ שֶׁלִּי״ – דְּבִרְאִיָּה לָא קָנֵי."}
+);
 /* comprehension questions — the first option is the right one (options are shuffled on screen) */
 const QUESTIONS={
  p1:[{t:'מִי רָץ?',o:['הַסּוּס','הַדָּג','הַדֹּב']},{t:'אֵיפֹה הַדֹּב?',o:['בַּיַּעַר','בַּיָּם','בַּשָּׂדֶה']}],
@@ -653,6 +683,8 @@ const VGROUPS=[
 const TTS={voice:null,warned:false};
 function loadVoices(){try{const vs=speechSynthesis.getVoices();TTS.voice=vs.find(v=>/^(he|iw)/i.test(v.lang))||null}catch(e){}}
 if('speechSynthesis' in window){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
+const NAME_PRE={'ל':'לַ','ב':'בַּ','כ':'כַּ','ו':'וַ','מ':'מֵ','ה':'הַ'};
+const sayName=t=>String(t).replace(/[א-ת\u0591-\u05BD\u05BF-\u05C7]+/g,w=>{const b=base(w),k=b.indexOf('יהוה');if(k<0||k>2||k+4!==b.length)return w;return [...b.slice(0,k)].map(c=>NAME_PRE[c]||c).join('')+'אֲדֹנָי'});
 function speak(text,opts={}){
   if(!('speechSynthesis' in window)){warnVoice();return Promise.resolve()}
   if(!TTS.voice) loadVoices();
@@ -660,7 +692,7 @@ function speak(text,opts={}){
   return new Promise(res=>{
     try{
       if(!opts.queue) speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(text);
+      const u=new SpeechSynthesisUtterance(sayName(text));
       u.lang='he-IL'; if(TTS.voice) u.voice=TTS.voice;
       u.rate=opts.rate||S.settings.rate;
       let done=false; const fin=()=>{if(!done){done=true;res()}};
@@ -726,7 +758,9 @@ function listen(cb){
    Spelling with or without ו/י (דֹּב = דוב, כִּסֵּא = כיסא) counts as the same word. */
 const normW=s=>base(String(s)).replace(/[^א-ת]/g,'').replace(/[ךםןףץ]/g,c=>FIN[c]);
 const skelW=s=>{const n=normW(s);return n.slice(0,1)+n.slice(1).replace(/[וי]/g,'')};
-const sameW=(exp,heard)=>{const a=normW(exp),b=normW(heard);return !!a&&!!b&&(a===b||skelW(exp)===skelW(heard))};
+const NAME_HEARD=new Set(['אדני','אדוני','השם','ה','יהוה'].map(w=>normW(w)));
+const nameW=(exp,heard)=>{const a=normW(exp),k=a.indexOf('יהוה');if(k<0||k>2||k+4!==a.length)return false;const pre=a.slice(0,k),h=normW(heard);return h.startsWith(pre)&&NAME_HEARD.has(h.slice(pre.length))};
+const sameW=(exp,heard)=>{const a=normW(exp),b=normW(heard);return !!a&&!!b&&(a===b||skelW(exp)===skelW(heard)||nameW(exp,heard))};
 const heardTokens=s=>String(s).split(/\s+/).filter(t=>normW(t));
 /* word-level alignment: for each expected word -> 'ok' | 'sub' (read differently) | 'skip' (not heard) */
 function alignWords(exp,heard){
@@ -830,7 +864,7 @@ function every(fn,ms){const id=setInterval(fn,ms);timers.add(id);return id}
 function later(fn,ms){const id=setTimeout(fn,ms);timers.add(id);return id}
 function stopAll(){timers.forEach(id=>{clearInterval(id);clearTimeout(id)});timers.clear();try{speechSynthesis.cancel()}catch(e){};document.onkeydown=null;
   try{if(VOICE.api&&VOICE.api.active())VOICE.api.stop().catch(()=>{})}catch(e){}}
-const VIEWS={home:viewHome,sounds:viewSounds,letters:viewLetters,syllables:viewSyll,words:viewWords,spelling:viewSpell,fluency:viewFluency,roots:viewRoots,grammar:viewGrammar,progress:viewProgress,students:viewStudents,about:viewAbout};
+const VIEWS={home:viewHome,sounds:viewSounds,letters:viewLetters,syllables:viewSyll,words:viewWords,spelling:viewSpell,fluency:viewFluency,roots:viewRoots,grammar:viewGrammar,aramaic:viewAramaic,progress:viewProgress,students:viewStudents,about:viewAbout};
 let routed=false;
 function route(){
   const h=(location.hash||'').slice(1);const v=VIEWS[h]?h:'home';
@@ -892,7 +926,8 @@ const STAGES=[
   {v:'spelling',n:5,t:'כתיבה',d:'לשמוע מילה ולבנות אותה מאותיות. כתיבה מחזקת גם את הקריאה.',k:['spell'],g:'כְּ'},
   {v:'fluency',n:6,t:'שטף',d:'לקרוא קטע בקול: התוכנה מקשיבה, מסמנת טעויות ונותנת ציון.',k:['compr','vread'],g:'שׁ'},
   {v:'roots',n:7,t:'שורשים',d:'למצוא את השורש ואת משפחת המילים: כָּתַב, מִכְתָּב, כְּתִיבָה.',k:['roots'],g:'שֹׁ'},
-  {v:'grammar',n:8,t:'דקדוק',d:'כללי הדקדוק בלשון הקודש: דגש, שווא, ה"א הידיעה, זמנים ובניינים, עם תרגול.',k:['gram'],g:'דְּ'}
+  {v:'grammar',n:8,t:'דקדוק',d:'כללי הדקדוק בלשון הקודש: דגש, שווא, ה"א הידיעה, זמנים ובניינים, עם תרגול.',k:['gram'],g:'דְּ'},
+  {v:'aramaic',n:9,t:'ארמית לגמרא',d:'המילים והכללים של הארמית, וקריאת גמרא עם פירוש לכל מילה.',k:['aram'],g:'תָּא'}
 ];
 function stageStat(st,s){s=s||S;let c=0,t=0;st.k.forEach(k=>{const x=s.stats[k];if(x){c+=x.c;t+=x.t}});return {t,acc:t?Math.round(100*c/t):null}}
 const fluReads=s=>Object.values((s||S).flu).reduce((a,b)=>a+b.length,0);
@@ -906,7 +941,7 @@ function ring(pct,size,stroke,cls){
 }
 function recommend(){
   for(const st of STAGES){
-    if(st.v==='roots'||st.v==='grammar')continue;
+    if(['roots','grammar','aramaic'].includes(st.v))continue;
     if(st.v==='fluency'){const n=fluReads();if(n<3)return{st,why:n?'עוד כמה קריאות של קטע, עד שהוא נקרא בשטף.':'עוד לא קראנו קטע שלם. זה הזמן לנסות.'};continue}
     const s=stageStat(st);
     if(s.t<12)return{st,why:s.t?'עוד קצת תרגול בשלב הזה, ואז ממשיכים.':'עוד לא התחלנו את השלב הזה.'};
@@ -1234,13 +1269,15 @@ function viewWords(m){
 }
 
 /* ---------- 5. fluency (repeated reading) ---------- */
+const FLU_GROUPS=[['','קטעי קריאה',''],['tehillim','פרקי תהילים','קוראים פרק בקול, והתוכנה מקשיבה ונותנת ציון. התוכנה מקבלת את קריאת השם הקדוש באדנות.'],
+ ['gemara','משנה וגמרא','קטעים מברכות ומבבא מציעא, בניקוד מלא. בקטעי הארמית זיהוי הדיבור פחות מדויק, ולכן כדאי שהמבוגר יקשיב ויתקן את הסימון.']];
 function viewFluency(m){
   const list=()=>{
     stopAll();
     m.innerHTML=`<header class="vh"><h2>שטף</h2><p>קוראים את אותו קטע שלוש או ארבע פעמים, ובכל פעם מודדים כמה מילים נקראו נכון בדקה. כך רואים שהקריאה נעשית מהירה ובטוחה יותר. עם "הקשבה אוטומטית" התוכנה מקשיבה לקריאה, מסמנת את הטעויות ונותנת ציון.</p></header>
-      <div class="plist">${PASSAGES.map(p=>{const at=S.flu[p.id]||[];const b=at.length?Math.max(...at.map(a=>a.w)):0;const n=p.text.split(/\s+/).length;
+      ${FLU_GROUPS.map(([gid,gname,gnote])=>`<h3 class="sec-t" style="margin-top:18px">${gname}</h3>${gnote?`<p class="muted small" style="margin:-6px 0 12px">${gnote}</p>`:''}<div class="plist">${PASSAGES.filter(p=>(p.grp||'')===gid).map(p=>{const at=S.flu[p.id]||[];const b=at.length?Math.max(...at.map(a=>a.w)):0;const n=p.text.split(/\s+/).length;
         return `<button type="button" class="pcard" data-p="${p.id}"><span class="lvl" aria-label="רמה ${p.lvl}">${[1,2,3,4,5].map(i=>`<i class="${i<=p.lvl?'on':''}"></i>`).join('')}</span><h3>${p.title}</h3>
-        <span class="muted small">${n} מילים · ${at.length?`${at.length} קריאות · שיא ${b} מילים לדקה`:'עוד לא נקרא'}</span></button>`}).join('')}</div>
+        <span class="muted small">${n} מילים · ${at.length?`${at.length} קריאות · שיא ${b} מילים לדקה`:'עוד לא נקרא'}</span></button>`}).join('')}</div>`).join('')}
       <section class="desk stack" style="margin-top:18px"><h3>טקסט משלכם</h3><p class="muted small">אפשר להדביק כאן טקסט מנוקד מספר הלימוד, ולתרגל אותו באותה צורה.</p>
       <label for="ctext" class="label">הטקסט</label><textarea id="ctext" placeholder="הדביקו כאן טקסט מנוקד">${S.custom?S.custom.replace(/</g,'&lt;'):''}</textarea>
       <div class="row"><button class="btn primary" id="cgo" type="button">לקריאה</button></div></section>`;
@@ -1249,13 +1286,14 @@ function viewFluency(m){
     $('#cgo').onclick=()=>{const t=$('#ctext').value.trim();if(!t)return toast('הדביקו קודם טקסט');reader({id:'custom',title:'טקסט משלכם',lvl:0,text:t})};
   };
   list();
+  if(FLU_OPEN){const p=PASSAGES.find(x=>x.id===FLU_OPEN);FLU_OPEN=null;if(p)reader(p)}
 
   function reader(p){
     stopAll();
     let wi=0;
-    const html=p.text.split(/\s+/).filter(Boolean).map(t=>{const mm=t.match(TOKRE);
+    const html=p.text.split(/\s+/).filter(Boolean).map(tok=>tok.split(/(?<=־)/).map(t=>{const mm=t.match(TOKRE);
       if(!mm||!mm[2])return `<span>${t.replace(/</g,'&lt;')}</span>`;
-      return `${mm[1]}<span class="wd" data-i="${wi++}" data-w="${mm[2]}">${sylHTML(mm[2])}</span>${mm[3]}`}).join(' ');
+      return `${mm[1]}<span class="wd" data-i="${wi++}" data-w="${mm[2]}">${sylHTML(mm[2])}</span>${mm[3]}`}).join('')).join(' ');
     const N=wi;
     const rap=S.rap[p.id]||(S.rap[p.id]={f:1,h:[]});
     let mode=S.fmode||'self';
@@ -1459,7 +1497,7 @@ function chart(arr){
 /* ---------- progress ---------- */
 function viewProgress(m){
   const daysN=Object.keys(S.days).length;
-  const rows=[['first','צליל פותח'],['count','ספירת הברות'],['blend','חיבור הברות'],['find','מציאת אותיות'],['syll','צירופים'],['words','קריאת מילים'],['spell','כתיבת מילים'],['voice','מילים בקול (הקשבה)'],['vread','קטעים בציון 95 ומעלה (הקשבה)'],['compr','שאלות הבנה'],['gram','דקדוק'],['roots','שורשים']];
+  const rows=[['first','צליל פותח'],['count','ספירת הברות'],['blend','חיבור הברות'],['find','מציאת אותיות'],['syll','צירופים'],['words','קריאת מילים'],['spell','כתיבת מילים'],['voice','מילים בקול (הקשבה)'],['vread','קטעים בציון 95 ומעלה (הקשבה)'],['compr','שאלות הבנה'],['gram','דקדוק'],['aram','מילים בארמית'],['aramr','כללי הארמית'],['roots','שורשים']];
   const barsHTML=rs=>`<div class="bars">${rs.map(([k,n])=>{const s=S.stats[k];const p=s&&s.t?Math.round(100*s.c/s.t):0;
       return `<div class="barrow"><span>${n}</span><span class="track"><i style="width:${p}%;${p>=90?'background:var(--ok)':''}"></i></span><span class="v">${s&&s.t?p+'% · '+s.t:'—'}</span></div>`}).join('')}</div>`;
   const vrows=VGROUPS.map(v=>['v:'+v.id,`<span class="read" style="font-size:1.3rem;letter-spacing:0;word-spacing:normal">${v.name}</span>`]);
@@ -1837,22 +1875,25 @@ function grItem(T,i){
   ok=o[0];
   return {w:it.w,q:it.q||T.qq,o:T.opts&&!it.o?T.opts.slice():shuffle(o),ok,x:it.x};
 }
-function viewGrammar(m){
+const GR_HEAD=`<header class="vh"><h2>דקדוק</h2><p>כללי הדקדוק של לשון הקודש: איך קוראים נכון (דגש, שווא, פתח גנובה), איך מילים משתנות, ואיך בנויים הפעלים. בכל נושא יש הסבר קצר, דוגמאות שאפשר לשמוע ותרגול.</p></header>`;
+function viewGrammar(m){grammarUI(m,{data:GRAMMAR,groups:GR_GROUPS,head:GR_HEAD,stat:'gram',tk:'g',key:'gr',back:'→ כל נושאי הדקדוק',
+  note:'אלה הכללים העיקריים, בסדר שמתאים ללימוד. כדאי ללמוד נושא אחד בכל פעם: לקרוא את הכלל עם המבוגר, להקיש על הדוגמאות כדי לשמוע אותן, ורק אז לתרגל.'})}
+function grammarUI(m,cfg){
   let topic=null;
   list();
   function list(){
     topic=null;stopAll();
-    m.innerHTML=`<header class="vh"><h2>דקדוק</h2><p>כללי הדקדוק של לשון הקודש: איך קוראים נכון (דגש, שווא, פתח גנובה), איך מילים משתנות, ואיך בנויים הפעלים. בכל נושא יש הסבר קצר, דוגמאות שאפשר לשמוע ותרגול.</p></header>
-      ${GR_GROUPS.map(([g,n])=>`<h3 class="sec-t" style="margin-top:8px">${n}</h3><div class="stages" style="margin-bottom:24px">${GRAMMAR.filter(T=>T.grp===g).map(T=>{
-        const s=S.stats['g:'+T.id],acc=s&&s.t?Math.round(100*s.c/s.t):null;
-        return `<a class="stage" href="#grammar" data-t="${T.id}"><div class="stage-top"><span class="stile" aria-hidden="true">${T.g}</span></div>
+    m.innerHTML=`${cfg.head||''}
+      ${cfg.groups.map(([g,n])=>`<h3 class="sec-t" style="margin-top:8px">${n}</h3><div class="stages" style="margin-bottom:24px">${cfg.data.filter(T=>T.grp===g).map(T=>{
+        const s=S.stats[cfg.tk+':'+T.id],acc=s&&s.t?Math.round(100*s.c/s.t):null;
+        return `<a class="stage" href="#" data-t="${T.id}"><div class="stage-top"><span class="stile" aria-hidden="true">${T.g}</span></div>
           <h3>${T.t}</h3><p>${T.d}</p><div class="stage-foot">${ring(acc||0,34,4,acc>=90?'done':'')}<span>${acc==null?'עוד לא תרגלנו':`דיוק ${acc}% · ${s.t} תרגולים`}</span></div></a>`}).join('')}</div>`).join('')}
-      <p class="note">אלה הכללים העיקריים, בסדר שמתאים ללימוד. כדאי ללמוד נושא אחד בכל פעם: לקרוא את הכלל עם המבוגר, להקיש על הדוגמאות כדי לשמוע אותן, ורק אז לתרגל.</p>`;
-    $$('[data-t]',m).forEach(a=>a.onclick=e=>{e.preventDefault();open(GRAMMAR.find(T=>T.id===a.dataset.t))});
+      <p class="note">${cfg.note}</p>`;
+    $$('[data-t]',m).forEach(a=>a.onclick=e=>{e.preventDefault();open(cfg.data.find(T=>T.id===a.dataset.t))});
   }
   function open(T){
     topic=T;stopAll();window.scrollTo(0,0);
-    m.innerHTML=`<header class="vh"><button class="btn ghost" id="grBack" type="button" style="justify-self:start">→ כל נושאי הדקדוק</button><h2>${T.t}</h2><p>${T.d}</p></header>
+    m.innerHTML=`<header class="vh"><button class="btn ghost" id="grBack" type="button" style="justify-self:start">${cfg.back}</button><h2>${T.t}</h2><p>${T.d}</p></header>
       <section class="desk stack" style="margin-bottom:16px"><h3>הכלל</h3><ul class="grule">${T.rule.map(r=>`<li>${grRule(r)}</li>`).join('')}</ul>
         <p class="small muted">הקישו על מילה כדי לשמוע אותה.</p></section>
       <section class="desk stack" id="grStage"><div class="row" style="justify-content:space-between"><h3>תרגול</h3><button class="btn primary" id="grGo" type="button">להתחיל לתרגל</button></div></section>`;
@@ -1861,7 +1902,7 @@ function viewGrammar(m){
     $('#grGo').onclick=()=>practice(T);
   }
   function practice(T){
-    const stage=$('#grStage'),N=Math.min(8,T.items.length),keys=T.items.map((_,i)=>'gr:'+T.id+':'+i);
+    const stage=$('#grStage'),N=Math.min(8,T.items.length),keys=T.items.map((_,i)=>cfg.key+':'+T.id+':'+i);
     let n=0,good=0,last=null;
     ask();stage.scrollIntoView({block:'start',behavior:'smooth'});
     function ask(){
@@ -1878,7 +1919,7 @@ function viewGrammar(m){
         const o=it.o[Number(b.dataset.j)],fb=$('#grFb');
         if(o===it.ok){
           b.classList.add('right');$$('.qopt',stage).forEach(x=>x.disabled=true);
-          stat('gram',first);stat('g:'+T.id,first);grade(k,first);award(first?2:1);if(first)good++;
+          stat(cfg.stat,first);stat(cfg.tk+':'+T.id,first);grade(k,first);award(first?2:1);if(first)good++;
           fb.className='feedback ok';fb.textContent=pick(PRAISE);
           if(it.x)$('#grX').innerHTML=`<p class="note">${it.x}</p>`;
           if(it.w&&!/[_+]/.test(it.w))speak(grPlain(it.w));
@@ -1895,6 +1936,186 @@ function viewGrammar(m){
         <div class="row"><button class="btn primary" id="grAgain" type="button">עוד סבב</button><button class="btn" id="grList" type="button">לכל הנושאים</button></div>`;
       $('#grAgain').onclick=()=>practice(T);$('#grList').onclick=list;
     }
+  }
+}
+
+/* ---------- 9. Aramaic for Gemara ----------
+   The words were chosen by how often they appear in the vocalized Gemara (Berakhot, Bava Metzia),
+   and they are written with the same vocalization as the Gemara text in the program. */
+const ARAM_GROUPS=[
+ {id:'basic',t:'מילים בסיסיות',w:[
+  ['מַאי','מה'],['מַאן','מי'],['הֵיכִי','איך'],['הֵיכָא','איפה'],['אַמַּאי','למה'],['כַּמָּה','כמה'],
+  ['אִי','אם'],['לָא','לא'],['אִין','כן'],['אִיכָּא','יש'],['לֵיכָּא','אין'],['נָמֵי','גם'],
+  ['הָכִי','כך'],['הָכָא','כאן'],['הָתָם','שם'],['הַשְׁתָּא','עכשיו'],['הָא','הרי, הנה'],['הַאי','זה'],
+  ['הָנֵי','אלה'],['הָהוּא','אותו'],['חַד','אחד'],['חֲדָא','אחת'],['דִּלְמָא','שמא, אולי'],['מִשּׁוּם','בגלל'],
+  ['גַּבֵּי','אצל'],['בִּשְׁלָמָא','מובן (נניח)']]},
+ {id:'pron',t:'כינויים: אני, לו, בו',w:[
+  ['אֲנָא','אני'],['אַתְּ','אתה'],['אִיהוּ','הוא'],['אֲנַן','אנחנו'],['אִינְהוּ','הם'],
+  ['לֵיהּ','לו'],['לַהּ','לה'],['לְהוּ','להם'],['לַן','לנו'],['בֵּיהּ','בו'],['מִינֵּיהּ','ממנו'],
+  ['מִינַּהּ','ממנה'],['עֲלֵיהּ','עליו'],['בְּרֵיהּ','בנו']]},
+ {id:'verb',t:'פעלים',w:[
+  ['אֲמַר','אמר'],['אָמְרִי','אומרים'],['לְמֵימַר','לומר'],['תֵּימָא','תאמר'],['קָאָמַר','הוא אומר'],
+  ['סָבַר','סבר, חשב'],['אֲתָא','בא'],['תָּא','בוא'],['בָּעֵי','צריך'],['פְּלִיגִי','חולקים'],['דָּמֵי','דומה'],
+  ['הֲוָה','היה'],['עָסְקִינַן','אנו עוסקים'],['תְּנַן','שנינו (במשנה)'],['תַּנְיָא','שנויה (בברייתא)'],['קָתָנֵי','שונה (התנא)']]},
+ {id:'noun',t:'שמות',w:[
+  ['גַּבְרָא','אדם, איש'],['אִינָשֵׁי','אנשים'],['עָלְמָא','העולם'],['טַעְמָא','הטעם, הסיבה'],['מִילֵּי','דברים'],
+  ['זוּזֵי','כסף (זוזים)'],['רַבָּנַן','החכמים'],['רַחֲמָנָא','התורה (הרחמן)'],['קְרָא','הפסוק'],['מַיָּא','מים'],['יוֹמָא','היום, יום']]},
+ {id:'term',t:'מונחי הגמרא',w:[
+  ['תָּא שְׁמַע','בוא ושמע (ראיה)'],['שְׁמַע מִינַּהּ','למד מכאן'],['הָכִי נָמֵי','כך גם (אכן כן)'],['מַאי טַעְמָא','מה הטעם'],
+  ['מַאי שְׁנָא','מה ההבדל'],['מְנָא הָנֵי מִילֵּי','מנין הדברים האלה (מה המקור)'],['אִיבַּעְיָא לְהוּ','נשאלה להם שאלה'],
+  ['תֵּיקוּ','השאלה נשארת בלי הכרעה'],['קַשְׁיָא','קשה (קושיה)'],['תְּיוּבְתָּא','תשובה (הפרכה)'],['מֵיתִיבִי','מקשים (מברייתא)'],
+  ['אִיתְּמַר','נאמר (מחלוקת אמוראים)'],['כּוּלֵּי עָלְמָא','כולם'],['קָא מַשְׁמַע לַן','בא ללמד אותנו'],
+  ['סָלְקָא דַּעְתָּךְ','עלה על דעתך'],['תָּנוּ רַבָּנַן','שנו חכמים (ברייתא)']]}
+];
+const ARAM_RULES=[
+ {id:'d',grp:'rules',t:'דְּ = שֶׁ, שֶׁל',g:'דְּ',d:'האות ד בתחילת מילה היא כמו "שֶׁ" או "שֶׁל" בעברית.',
+  rule:['בארמית, האות דְּ בתחילת מילה היא כמו "שֶׁ" או "שֶׁל" בעברית.',
+   '{דְּאָמַר} – שֶׁאָמַר. {דִּכְתִיב} – שֶׁכָּתוּב. {דְּלָא} – שֶׁלֹּא.','{דְּרַב} – שֶׁל רַב. {דְּרַבִּי} – שֶׁל רַבִּי.'],
+  qq:'מה פירוש המילה?',
+  items:[{w:'דְּאָמַר',o:['שאמר','אמר לו','האם אמר']},{w:'דִּכְתִיב',o:['שכתוב','כתוב לו','כתבו']},{w:'דְּלָא',o:['שלא','לא','גם לא']},
+   {w:'דְּרַב',o:['של רב','אל רב','רב גדול']},{w:'דְּרַבִּי',o:['של רבי','רבי אמר','לפני רבי']},{w:'דְּתַנְיָא',o:['ששנויה (בברייתא)','שנינו (במשנה)','הוא שונה']}]},
+ {id:'a',grp:'rules',t:'א בסוף = ה״א הידיעה',g:'אָ',d:'בארמית, במקום "הַ" בתחילת המילה, מוסיפים א בסופה.',
+  rule:['בארמית אין "הַ" בתחילת מילה. במקומה באה א בסוף המילה.',
+   '{גַּבְרָא} – הָאִישׁ. {עָלְמָא} – הָעוֹלָם. {טַעְמָא} – הַטַּעַם.','{מַלְכָּא} – הַמֶּלֶךְ. {בֵּיתָא} – הַבַּיִת. {אַרְעָא} – הָאָרֶץ.'],
+  qq:'מה פירוש המילה?',
+  items:[{w:'גַּבְרָא',o:['האיש','אנשים','איש אחר']},{w:'עָלְמָא',o:['העולם','עולמות','לעולם']},{w:'טַעְמָא',o:['הטעם','טעמים','בלי טעם']},
+   {w:'מַלְכָּא',o:['המלך','מלכים','מלכה']},{w:'בֵּיתָא',o:['הבית','בתים','בית אחר']},{w:'אַרְעָא',o:['הארץ','ארצות','ארצה']}]},
+ {id:'pl',grp:'rules',t:'יחיד ורבים בארמית',g:'ֵי',d:'רבים בארמית: ־ִין, ־ַן, ־ֵי, ובפעלים ־ִי.',
+  rule:['בארמית הרבים לא מסתיימים ב־ים. הם מסתיימים ב־ִין, ב־ַן או ב־ֵי.',
+   '{רַבָּנַן} – רַבָּנִים, חכמים. {מִילֵּי} – מִלִּים, דברים. {זוּזֵי} – זוּזִים. {אִינָשֵׁי} – אֲנָשִׁים.',
+   'בפעלים הרבים מסתיימים לפעמים ב־ִי: {אָמְרִי} – אוֹמְרִים. {פְּלִיגִי} – חוֹלְקִים.'],
+  qq:'יחיד או רבים?',opts:['יחיד','רבים'],
+  items:[{w:'גַּבְרָא',a:0},{w:'אִינָשֵׁי',a:1},{w:'זוּזֵי',a:1},{w:'מִילְּתָא',a:0,x:'מִילְּתָא – דָּבָר אחד. ברבים: מִילֵּי.'},{w:'מִילֵּי',a:1},
+   {w:'אֲמַר',a:0},{w:'אָמְרִי',a:1},{w:'פְּלִיגִי',a:1},{w:'רַבָּנַן',a:1},{w:'טַעְמָא',a:0}]},
+ {id:'suf',grp:'rules',t:'לו, לה, להם: הסוף אומר',g:'הּ',d:'־יהּ = ־וֹ, ־הּ = ־הּ, ־הוּ = ־הֶם, ־ן = ־נוּ.',
+  rule:['בסוף המילה יש סימן שאומר "של מי" או "למי":',
+   '־ֵיהּ – ־וֹ: {לֵיהּ} – לוֹ. {בֵּיהּ} – בּוֹ. {בְּרֵיהּ} – בְּנוֹ.','־ַהּ – ־ָהּ: {לַהּ} – לָהּ. {מִינַּהּ} – מִמֶּנָּה.',
+   '־הוּ – ־הֶם: {לְהוּ} – לָהֶם. ־ן – ־נוּ: {לַן} – לָנוּ.'],
+  qq:'מה פירוש המילה?',
+  items:[{w:'לֵיהּ',o:['לו','לה','להם']},{w:'לַהּ',o:['לה','לו','לנו']},{w:'לְהוּ',o:['להם','לו','לנו']},{w:'לַן',o:['לנו','להם','לה']},
+   {w:'בֵּיהּ',o:['בו','בה','בהם']},{w:'מִינַּהּ',o:['ממנה','ממנו','מהם']},{w:'בְּרֵיהּ',o:['בנו','בנה','בניהם']}]},
+ {id:'ka',grp:'rules',t:'קָא: עכשיו',g:'קָ',d:'קָא לפני פועל, או קָ בתחילתו, אומרת שהדבר קורה עכשיו.',
+  rule:['קָא לפני פועל, או קָ שמחוברת לתחילתו, אומרת שהפעולה קורית עכשיו (הווה).',
+   '{קָאָמַר} – הוא אוֹמֵר. {קָתָנֵי} – הוא שׁוֹנֶה. {קָסָבַר} – הוא סוֹבֵר.','{קָא מַשְׁמַע לַן} – הוא מַשְׁמִיעַ לָנוּ, מלמד אותנו.'],
+  qq:'מה פירוש המילה?',
+  items:[{w:'קָאָמַר',o:['הוא אומר','הוא אמר','הוא יאמר']},{w:'קָתָנֵי',o:['הוא שונה','הוא שנה','הם ישנו']},{w:'קָסָבַר',o:['הוא סובר','הוא סבר','הם יסברו']},
+   {q:'מה פירוש: קָא מַשְׁמַע לַן?',o:['הוא מלמד אותנו','הוא שמע מאתנו','שמענו ממנו']}]}
+];
+const ARAM_ALL=ARAM_GROUPS.flatMap(g=>g.w.map(([a,h])=>({a,h,g:g.id})));
+/* look-up key: the word with its vowels, without cantillation, meteg or punctuation */
+const arKey=w=>String(w).normalize('NFC').replace(/[֑-ֽ֯׀׃־]/g,'').replace(/[^ְ-ׇא-ת]/g,'');
+const ARAM_ONE=new Map(),ARAM_PHR=[];
+ARAM_ALL.forEach(x=>{if(x.a.includes(' '))ARAM_PHR.push({...x,parts:x.a.split(' ').map(arKey)});else if(!ARAM_ONE.has(arKey(x.a)))ARAM_ONE.set(arKey(x.a),x)});
+/* more words from the Gemara passages here: for tap-to-translate only, not in the dictionary or the practice */
+const ARAM_LOOK=[['אָמַר','אמר'],['תַּנָּא','התנא (חכם המשנה)'],['תְּנָא','שנה (התנא)'],['קָאֵי','עומד, עוסק'],['תוּ','עוד'],['בְּרֵישָׁא','בהתחלה'],
+ ['לִתְנֵי','שישנה (היה צריך לשנות)'],['לִיתְנֵי','שישנה (היה צריך לשנות)'],['אַקְּרָא','על הפסוק'],['אֵימַת','מתי'],['בָּעֵית','רוצה (אתה)'],
+ ['אֵימָא','אמור'],['יָלֵיף','לומד'],['לְמִתְנָא','לשנות'],['יָדַעְנָא','יודע אני'],['אָמֵינָא','אומר אני'],['בְּעָלְמָא','סתם, בלבד'],
+ ['קָנֵי','קונה'],['אֲתַאי','באה'],['לִידֵיהּ','לידו'],
+ ['לְמָה לִי','למה צריך'],['הֲוָה אָמֵינָא','הייתי חושב'],['אַף עַל גַּב','אף על פי'],['אִי בָּעֵית אֵימָא','ואם תרצה, אמור']];
+ARAM_LOOK.forEach(([a,h])=>{const x={a,h,g:'look'};if(a.includes(' '))ARAM_PHR.push({...x,parts:a.split(' ').map(arKey)});else if(!ARAM_ONE.has(arKey(a)))ARAM_ONE.set(arKey(a),x)});
+const PREFIX_NOTE={'ו':'ו = וְ (וגם)','ד':'ד = שֶׁ, שֶׁל','ל':'ל = לְ, אל','ב':'ב = בְּ, בתוך','כ':'כ = כְּ, כמו'};
+const noPre=k=>{const cs=clusters(k);return cs.length>2&&PREFIX_NOTE[cs[0].l]?cs.slice(1).map(c=>c.t).join(''):k};
+/* a word in the text -> its entry, also when a prefix letter (ו, ד, ל, ב, כ) is attached */
+function arLookup(w){
+  const k=arKey(w);if(ARAM_ONE.has(k))return{e:ARAM_ONE.get(k)};
+  const cs=clusters(k);
+  for(let n=1;n<=2&&n<cs.length;n++){
+    const pre=cs.slice(0,n).map(c=>c.l);if(!pre.every(l=>PREFIX_NOTE[l]))break;
+    const rest=cs.slice(n).map(c=>c.t).join('');
+    if(ARAM_ONE.has(rest))return{e:ARAM_ONE.get(rest),pre};
+  }
+  return null;
+}
+let FLU_OPEN=null;
+function viewAramaic(m){
+  let tab=S.artab||'dict';
+  m.innerHTML=`<header class="vh"><h2>ארמית לגמרא</h2><p>הגמרא כתובה ברובה בארמית. כאן לומדים את המילים שחוזרות הכי הרבה בגמרא ואת הכללים של הלשון, ואז קוראים קטעי גמרא: הקשה על מילה מראה מה פירושה.</p></header>
+    <div class="seg" id="atab"><button type="button" data-m="dict">מילון</button><button type="button" data-m="quiz">תרגול מילים</button><button type="button" data-m="rules">כללי הארמית</button><button type="button" data-m="read">קריאת גמרא</button></div>
+    <div id="ahost"></div>`;
+  const host=$('#ahost');
+  $('#atab').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.m;S.artab=tab;save();show()};
+  show();
+  function show(){
+    stopAll();setSeg($('#atab'),tab);
+    ({dict,quiz,rules:()=>grammarUI(host,{data:ARAM_RULES,groups:[['rules','כללי הארמית']],stat:'aramr',tk:'ar',key:'arr',back:'→ כל הכללים',
+      note:'כדאי ללמוד כלל אחד בכל פעם, ולחזור אליו כשפוגשים אותו בגמרא.'}),read})[tab]();
+  }
+  function dict(){
+    host.innerHTML=ARAM_GROUPS.map(g=>`<section class="stack" style="gap:10px;margin-bottom:22px"><h3 class="sec-t" style="margin:0">${g.t}</h3>
+      <div class="agrid">${g.w.map(([a,h])=>{const known=boxOf('ar:'+a)>=3;
+        return `<button type="button" class="acard${known?' known':''}" data-say="${a}"><b class="read">${a}</b><span>${h}</span>${known?'<i class="kn-badge" aria-label="כבר יודעים">✓</i>':''}</button>`}).join('')}</div></section>`).join('')+
+      `<p class="note">הקשה על מילה משמיעה אותה. מילים שנענו נכון כמה פעמים בתרגול מסומנות ב־✓.</p>`;
+    $$('.acard',host).forEach(b=>b.onclick=()=>speak(b.dataset.say));
+  }
+  function quiz(){
+    let grp=S.argrp||'all';
+    host.innerHTML=`<section class="desk stack" id="aq"><div class="field"><span class="label">על אילו מילים מתרגלים?</span>
+      <div class="chips" id="agrp"><button type="button" class="chip" data-g="all">כל המילים</button>${ARAM_GROUPS.map(g=>`<button type="button" class="chip" data-g="${g.id}">${g.t}</button>`).join('')}</div></div>
+      <div class="row"><button class="btn primary lg" id="aGo" type="button">להתחיל לתרגל</button></div></section>`;
+    const mark=()=>$$('#agrp .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.g===grp));mark();
+    $('#agrp').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;grp=b.dataset.g;S.argrp=grp;save();mark()};
+    $('#aGo').onclick=()=>run(grp);
+  }
+  function run(grp){
+    const pool=ARAM_ALL.filter(x=>grp==='all'||x.g===grp),N=Math.min(8,pool.length),box=$('#aq');
+    let n=0,good=0,last=null;ask();
+    function ask(){
+      if(n>=N)return done();
+      const k=choose(pool.map(x=>'ar:'+x.a),last);last=k;const it=pool.find(x=>'ar:'+x.a===k);
+      const rev=n%3===2;   // every third question goes the other way: Hebrew -> Aramaic
+      const same=ARAM_ALL.filter(x=>x!==it&&x.g===it.g),others=shuffle(same.length>=3?same:ARAM_ALL.filter(x=>x!==it)).slice(0,3);
+      const opts=shuffle([it,...others]);let first=true;
+      box.innerHTML=`<div class="row" style="justify-content:space-between"><h3>${rev?'איך אומרים בארמית?':'מה הפירוש?'}</h3><span class="label">שאלה ${n+1} מתוך ${N}</span></div>
+        <div class="paper center">${rev?`<p class="gq" style="font-size:1.6rem">${it.h}</p>`:`<button type="button" class="gword read" id="aSay" aria-label="השמעת המילה">${it.a}</button>`}</div>
+        <div class="qopts gopts">${opts.map((o,j)=>`<button type="button" class="qopt${rev?'':' heb'}" data-j="${j}">${rev?o.a:o.h}</button>`).join('')}</div>
+        <p class="feedback" id="aFb"></p><div id="aX"></div>`;
+      if(!rev){$('#aSay').onclick=()=>speak(it.a);speak(it.a)}
+      $$('.qopt',box).forEach(b=>b.onclick=()=>{
+        const o=opts[Number(b.dataset.j)],fb=$('#aFb');
+        if(o===it){b.classList.add('right');$$('.qopt',box).forEach(x=>x.disabled=true);
+          stat('aram',first);grade(k,first);award(first?2:1);if(first)good++;
+          fb.className='feedback ok';fb.textContent=pick(PRAISE);
+          $('#aX').innerHTML=`<p class="note"><span class="read" style="font-size:1.3em">${it.a}</span> – ${it.h}</p>`;if(rev)speak(it.a);
+          n++;nextBtn($('#aX'),n>=N?'לסיכום':'השאלה הבאה',ask);
+        } else {first=false;b.classList.add('wrong','shake');b.disabled=true;fb.className='feedback bad';fb.textContent=pick(RETRY)}
+      });
+    }
+    function done(){
+      box.innerHTML=`<h3>סיכום</h3><div class="grade ${good/N>=.9?'g-top':good/N>=.7?'g-mid':'g-low'}"><span class="num">${good}/${N}</span><div><b>${good/N>=.9?'מצוין!':good/N>=.7?'טוב מאוד':'כדאי לחזור על המילים'}</b>
+        <p class="muted small">תשובות נכונות בניסיון הראשון. מילים שנענו בטעות יחזרו יותר פעמים.</p></div></div>
+        <div class="row"><button class="btn primary" id="aAgain" type="button">עוד סבב</button><button class="btn" id="aBack" type="button">בחירת מילים</button></div>`;
+      $('#aAgain').onclick=()=>run(grp);$('#aBack').onclick=quiz;
+    }
+  }
+  function read(){
+    const G=PASSAGES.filter(p=>p.grp==='gemara');let cur=G.find(p=>p.id===S.arp)||G.find(p=>p.id==='g2')||G[0];
+    host.innerHTML=`<div class="chips" id="apass" style="margin-bottom:14px">${G.map(p=>`<button type="button" class="chip" data-p="${p.id}">${p.title}</button>`).join('')}</div>
+      <section class="desk stack"><p class="small muted">מילים עם קו מתחת נמצאות במילון. הקישו על מילה כדי לשמוע אותה ולראות את פירושה.</p>
+        <div class="paper read ptext" id="atext"></div><div id="agloss" aria-live="polite"></div>
+        <div class="row"><button class="btn primary" id="aFlu" type="button">${MIC} קריאה בקול, עם ציון</button></div>
+        <p class="small muted">הטקסט והניקוד: מהדורת וויליאם דייוידסון (קורן–שטיינזלץ), ניקוד: דיקטה, דרך ספריא.</p></section>`;
+    const draw=()=>{
+      $$('#apass .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.p===cur.id));
+      const toks=[];
+      const html=cur.text.split(/\s+/).filter(Boolean).map(tok=>tok.split(/(?<=־)/).map(t=>{const mm=t.match(TOKRE);
+        if(!mm||!mm[2])return `<span>${t}</span>`;const i=toks.push(mm[2])-1;
+        return `${mm[1]}<span class="aw" data-i="${i}">${sylHTML(mm[2])}</span>${mm[3]}`}).join('')).join(' ');
+      $('#atext').innerHTML=`<div class="measure">${html}</div>`;
+      const keys=toks.map(arKey);
+      const phraseAt=i=>{for(const P of ARAM_PHR)for(let o=0;o<P.parts.length;o++){const s=i-o;if(s<0)continue;
+        if(P.parts.every((p,j)=>keys[s+j]===p||(j===0&&keys[s]&&noPre(keys[s])===p)))return P}return null};
+      $$('.aw',host).forEach(w=>{const i=Number(w.dataset.i);if(arLookup(toks[i])||phraseAt(i))w.classList.add('kn');
+        w.onclick=()=>{$$('.aw.sel',host).forEach(x=>x.classList.remove('sel'));w.classList.add('sel');speak(toks[i]);
+          const P=phraseAt(i),L=arLookup(toks[i]),g=$('#agloss');
+          g.innerHTML=`<div class="gloss"><span class="read gw"></span><div class="stack" style="gap:4px">${P?`<p><b>${P.a}</b> – ${P.h}</p>`:''}
+            ${L?`<p>${L.pre?`<span class="badge">${L.pre.map(l=>PREFIX_NOTE[l]).join(' · ')}</span> `:''}<b>${L.e.a}</b> – ${L.e.h}</p>`:''}
+            ${!P&&!L?'<p class="muted">המילה הזו לא נמצאת במילון. אפשר לשאול את המלמד, או לראות אם היא מילה בעברית.</p>':''}</div></div>`;
+          $('.gw',g).textContent=toks[i]}});
+      $('#agloss').innerHTML='';
+    };
+    $('#apass').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cur=G.find(p=>p.id===b.dataset.p);S.arp=cur.id;save();draw()};
+    $('#aFlu').onclick=()=>{FLU_OPEN=cur.id;location.hash='#fluency'};
+    draw();
   }
 }
 
@@ -1928,6 +2149,7 @@ function viewAbout(m){
     <li>עוברים לשלב הבא כשהדיוק עובר 90 אחוז. בשטף משווים את הילד לעצמו, מקריאה לקריאה.</li>
     <li>קריאה מואצת מתאימה אחרי שהקטע כבר נקרא כמה פעמים בקצב רגיל ובדיוק טוב.</li>
    </ul>
+   <p class="small muted">מקורות הטקסטים: פרקי התהילים מתוך תנ״ך עם ניקוד (tanach.us, נחלת הכלל). המשנה והגמרא מתוך מהדורת וויליאם דייוידסון (קורן–שטיינזלץ), ניקוד: דיקטה, ברישיון CC-BY-NC. כולם דרך ספריא.</p>
    <p class="note">התוכנה היא כלי לתרגול. היא לא מחליפה אבחון דידקטי והוראה מתקנת של איש מקצוע.</p>
   </div>`;
 }
