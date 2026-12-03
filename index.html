@@ -242,6 +242,37 @@ input[type=text]:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 
 .gloss .gw{font-size:2rem;letter-spacing:0;line-height:1.3}
 .qopt.heb{font-family:var(--f-ui);font-size:1.1rem}
 
+/* learning to read */
+.guide summary{cursor:pointer}
+.guide ul{margin:12px 0 0;padding-inline-start:20px;display:grid;gap:8px;line-height:1.6}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tles{font:inherit;display:grid;justify-items:center;gap:4px;padding:12px 10px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:var(--shadow-sm)}
+.tles:hover{border-color:var(--accent)}
+.tles .tn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-weight:700}
+.tles .tt{font-size:1.6rem;letter-spacing:.2em;line-height:1.5}
+.tles.done{border-color:var(--ok);background:var(--ok-soft)} .tles.done .tn{background:var(--ok);color:var(--on-ok)}
+.tles.now{border:2px solid var(--accent)} .tles.now .tn{background:var(--accent);color:var(--on-accent)}
+.tsteps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 14px}
+.tsteps li{padding:6px 14px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:.95rem}
+.tsteps li.cur{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.tsteps li.past{color:var(--ok);border-color:var(--ok)}
+.tintro{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:start}
+@media (max-width:760px){.tintro{grid-template-columns:1fr;justify-items:center;text-align:center}.tintro .row{justify-content:center}}
+.trace{display:grid;gap:8px;justify-items:center}
+.trace canvas{background:var(--paper);border:1px dashed var(--line);border-radius:var(--r-md);touch-action:none;cursor:crosshair}
+.blend{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;min-height:130px}
+.blend .read{font-size:calc(var(--read-size) * 2.2);letter-spacing:0;line-height:1.3}
+.bl-op{font-size:2rem;color:var(--muted)}
+.bl-r{min-width:1.4em;text-align:center;color:var(--accent)}
+.bl-r.pop{animation:blpop .5s ease}
+@keyframes blpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.tsyl{font:inherit;font-family:var(--read-font);font-size:1.9rem;letter-spacing:0;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tsyl.on{border:2px solid var(--accent);background:var(--accent-soft)}
+.qopt.tbig{font-size:2.2rem;min-width:110px;padding:8px 22px;letter-spacing:0}
+.tsent{font-size:calc(var(--read-size) * 1.5)}
+.temo{font-size:3rem;text-align:center}
+
 /* students */
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .scard{display:grid;gap:14px;align-content:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow-sm)}
@@ -401,6 +432,7 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px;background:va
     <nav class="nav" aria-label="פעילויות">
       <a class="nl" data-v="home" href="#home"><span class="ni" data-i="home"></span>בית</a>
       <span class="nsec">שלבי הלימוד</span>
+      <a class="nl" data-v="teach" href="#teach"><span class="ni" aria-hidden="true">אַ</span>לימוד קריאה<span class="nn">★</span></a>
       <a class="nl" data-v="sounds" href="#sounds"><span class="ni" aria-hidden="true">צְ</span>צלילים<span class="nn">1</span></a>
       <a class="nl" data-v="letters" href="#letters"><span class="ni" aria-hidden="true">אָ</span>אותיות<span class="nn">2</span></a>
       <a class="nl" data-v="syllables" href="#syllables"><span class="ni" aria-hidden="true">בָּ</span>צירופים<span class="nn">3</span></a>
@@ -892,7 +924,7 @@ function every(fn,ms){const id=setInterval(fn,ms);timers.add(id);return id}
 function later(fn,ms){const id=setTimeout(fn,ms);timers.add(id);return id}
 function stopAll(){timers.forEach(id=>{clearInterval(id);clearTimeout(id)});timers.clear();try{speechSynthesis.cancel()}catch(e){};document.onkeydown=null;
   try{if(VOICE.api&&VOICE.api.active())VOICE.api.stop().catch(()=>{})}catch(e){}}
-const VIEWS={home:viewHome,sounds:viewSounds,letters:viewLetters,syllables:viewSyll,words:viewWords,spelling:viewSpell,fluency:viewFluency,roots:viewRoots,grammar:viewGrammar,aramaic:viewAramaic,progress:viewProgress,students:viewStudents,about:viewAbout};
+const VIEWS={home:viewHome,teach:viewTeach,sounds:viewSounds,letters:viewLetters,syllables:viewSyll,words:viewWords,spelling:viewSpell,fluency:viewFluency,roots:viewRoots,grammar:viewGrammar,aramaic:viewAramaic,progress:viewProgress,students:viewStudents,about:viewAbout};
 let routed=false;
 function route(){
   const h=(location.hash||'').slice(1);const v=VIEWS[h]?h:'home';
@@ -947,6 +979,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#whoMenu').hidd
 
 /* ---------- stages, rings, recommendation ---------- */
 const STAGES=[
+  {v:'teach',n:0,t:'לימוד קריאה',d:'מתחילים מכאן: שיעורים מסודרים, אות אחרי אות ותנועה אחרי תנועה, עד שקוראים מילים ומשפטים.',k:['teach'],g:'אַ'},
   {v:'sounds',n:1,t:'צלילים',d:'לשמוע את הצלילים ואת ההברות שבמילה, עוד לפני האותיות.',k:['first','count','blend'],g:'צְ'},
   {v:'letters',n:2,t:'אותיות',d:'להכיר את האותיות ולהבחין בין אותיות דומות: ב–כ, ד–ר, ה–ח–ת.',k:['find'],g:'אָ'},
   {v:'syllables',n:3,t:'צירופים',d:'אות ותנועה: בָּ, בִּי, בּוּ. לקרוא בדיוק, ואחר כך גם מהר.',k:['syll'],g:'בָּ'},
@@ -968,8 +1001,10 @@ function ring(pct,size,stroke,cls){
       stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`;
 }
 function recommend(){
+  const k=curKid(),d=(S.teach&&S.teach.done)||{},nd=TLESSONS.filter(x=>d[x.id]>=80).length;
+  if(nd<TLESSONS.length&&(nd>0||['גן','א׳'].includes(k&&k.grade)))return{st:STAGES[0],why:nd?`הושלמו ${nd} מתוך ${TLESSONS.length} שיעורים. ממשיכים לשיעור הבא.`:'מתחילים ללמוד לקרוא: השיעור הראשון.'};
   for(const st of STAGES){
-    if(['roots','grammar','aramaic'].includes(st.v))continue;
+    if(['teach','roots','grammar','aramaic'].includes(st.v))continue;
     if(st.v==='fluency'){const n=fluReads();if(n<3)return{st,why:n?'עוד כמה קריאות של קטע, עד שהוא נקרא בשטף.':'עוד לא קראנו קטע שלם. זה הזמן לנסות.'};continue}
     const s=stageStat(st);
     if(s.t<12)return{st,why:s.t?'עוד קצת תרגול בשלב הזה, ואז ממשיכים.':'עוד לא התחלנו את השלב הזה.'};
@@ -992,14 +1027,15 @@ function viewHome(m){
       </div></section>
     <a class="reco" href="#${rec.st.v}">
       <span class="stile" aria-hidden="true">${rec.st.g}</span>
-      <div><p class="eyebrow sun">ההמלצה להיום</p><h3>שלב ${rec.st.n}: ${rec.st.t}</h3><p class="muted">${rec.why}</p></div>
+      <div><p class="eyebrow sun">ההמלצה להיום</p><h3>${rec.st.n?`שלב ${rec.st.n}: `:''}${rec.st.t}</h3><p class="muted">${rec.why}</p></div>
       <span class="btn primary">להתחיל</span></a>
     <h2 class="sec-t">שלבי הלימוד</h2>
     <div class="stages">${STAGES.map(s=>{
       const x=stageStat(s);const isF=s.v==='fluency';const reads=fluReads(),best=fluBest();
+      if(s.v==='teach'){const dn=TLESSONS.filter(t=>((S.teach&&S.teach.done)||{})[t.id]>=80).length;return `<a class="stage" href="#teach"><div class="stage-top"><span class="stile" aria-hidden="true">${s.g}</span><span class="snum">מתחילים כאן</span></div><h3>${s.t}</h3><p>${s.d}</p><div class="stage-foot">${ring(100*dn/TLESSONS.length,34,4,dn===TLESSONS.length?'done':'')}<span>${dn?`${dn} מתוך ${TLESSONS.length} שיעורים`:'עוד לא התחלנו'}</span></div></a>`}
       const pct=isF?Math.min(100,reads/3*100):(x.acc||0);
       const meta=isF?(reads?`${reads} קריאות · שיא ${best} מילים לדקה`:'עוד לא התחלנו'):(x.t?`דיוק ${x.acc}% · ${x.t} תרגולים`:'עוד לא התחלנו');
-      return `<a class="stage" href="#${s.v}"><div class="stage-top"><span class="stile" aria-hidden="true">${s.g}</span><span class="snum">שלב ${s.n}</span></div>
+      return `<a class="stage" href="#${s.v}"><div class="stage-top"><span class="stile" aria-hidden="true">${s.g}</span><span class="snum">${s.n?`שלב ${s.n}`:'מתחילים כאן'}</span></div>
         <h3>${s.t}</h3><p>${s.d}</p>
         <div class="stage-foot">${ring(pct,34,4,(!isF&&x.acc>=90)||(isF&&reads>=3)?'done':'')}<span>${meta}</span></div></a>`}).join('')}</div>
     <div class="tip"><h3>למבוגר שמלווה</h3><p>הילד קורא בקול, ואתם מסמנים אם הקריאה נכונה, או שהתוכנה מקשיבה ומסמנת בעצמה. מה שנקרא בטעות חוזר יותר פעמים. עוברים לשלב הבא כשהדיוק עובר 90 אחוז. כדאי לשבח על המאמץ, ולעצור לפני שהילד מתעייף.</p></div>`;
@@ -1063,6 +1099,315 @@ function viewStudents(m){
         if(k){k.name=name;k.ava=ava;k.grade=grade;saveKid(k.id);toast('הפרטים נשמרו')}
         else{const n=makeKid(name,ava,grade);saveKid(n.id);toast(`${name} נוסף לרשימה`)}
         editing=null;renderWho();draw()};
+    }
+  }
+}
+
+/* ---------- 0. learning to read: a step-by-step course from the very first letter ----------
+   Built on the classic order of the cheder (קמץ and פתח with every letter first, then the other
+   vowels one at a time, chanted "קָמַץ בֵּית בָּ") together with what reading research supports:
+   explicit, systematic phonics, a few letters at a time, look-alike letters taught far apart,
+   only words made of what was already taught, daily cumulative review, and moving on at mastery. */
+/* letter: [glyph, name, what it sounds like, key word, emoji, which part of the word to light (cluster index, -1 = last), tip] */
+const TLET=[
+ ['א','אָלֶף','לבד היא לא נשמעת. היא משמיעה את התנועה שמתחתיה.','אַרְיֵה','🦁',0,'א היא כמו "כיסא" לתנועה: קָמַץ מתחת לאָלֶף נשמע אָ.'],
+ ['בּ','בֵּית','בּ, כמו בתחילת בַּיִת.','בַּיִת','🏠',0,'יש לה נקודה בבטן (דָּגֵשׁ). הקו התחתון שלה בולט קצת ימינה, כמו רגל קטנה. כך מבדילים אותה מ־כ העגולה.'],
+ ['מ','מֵם','מ, כמו בתחילת מַפְתֵּחַ.','מַפְתֵּחַ','🔑',0,'למטה היא פתוחה בפינה השמאלית.'],
+ ['ם','מֵם סוֹפִית','מ. באה רק בסוף מילה.','יָם','🌊',-1,'מֵם סוֹפִית סגורה מכל הצדדים, כמו ריבוע.'],
+ ['ה','הֵא','ה, כמו בתחילת הַר. בסוף מילה היא בדרך כלל לא נשמעת: מָה.','הַר','⛰️',0,'הרגל השמאלית שלה קטנה ולא נוגעת בגג. ל־ת יש כף רגל בצד שמאל.'],
+ ['ל','לָמֶד','ל, כמו בתחילת לֶחֶם.','לֶחֶם','🍞',0,'האות היחידה שעולה מעל השורה.'],
+ ['ת','תָּו','ת, כמו בתחילת תַּפּוּחַ.','תַּפּוּחַ','🍎',0,'הרגל השמאלית שלה עומדת על כף רגל קטנה.'],
+ ['שׁ','שִׁין','שׁ, כמו בתחילת שֶׁמֶשׁ.','שֶׁמֶשׁ','☀️',0,'שלושה ראשים, והנקודה למעלה בצד ימין.'],
+ ['ר','רֵישׁ','ר, כמו בתחילת רַכֶּבֶת.','רַכֶּבֶת','🚂',0,'הפינה של הגג עגולה. ל־ד יש פינה חדה שבולטת.'],
+ ['נ','נוּן','נ, כמו בתחילת נָחָשׁ.','נָחָשׁ','🐍',0,'צרה, עם בסיס קצר למטה.'],
+ ['ן','נוּן סוֹפִית','נ. באה רק בסוף מילה.','לִימוֹן','🍋',-1,'קו ארוך שיורד מתחת לשורה.'],
+ ['ב','בֵית','ו, כמו בסוף זְאֵב. בלי נקודה בבטן.','זְאֵב','🐺',-1,'אותה צורה כמו בּ, אבל בלי הנקודה. בלי נקודה היא נשמעת כמו ו.'],
+ ['ד','דָּלֶת','ד, כמו בתחילת דָּג.','דָּג','🐟',0,'לגג שלה יש פינה חדה שבולטת ימינה. ל־ר הפינה עגולה.'],
+ ['ג','גִּימֶל','ג, כמו בתחילת גָּמָל.','גָּמָל','🐪',0,'יש לה רגל קטנה שפונה שמאלה.'],
+ ['י','יוּד','י, כמו בתחילת יָרֵחַ.','יָרֵחַ','🌙',0,'האות הכי קטנה. היא תלויה למעלה, ולא יורדת עד השורה.'],
+ ['ו','וָו','ו, כמו בתחילת וֶרֶד.','וֶרֶד','🌹',0,'קו ישר עם ראש קטן. ל־ז יש ראש רחב לשני הצדדים.'],
+ ['כּ','כָּף','כּ, כמו בתחילת כֶּלֶב.','כֶּלֶב','🐕',0,'עגולה למטה, בלי רגל בולטת, ועם נקודה בבטן.'],
+ ['כ','כָף','ח, כמו באמצע כּוֹכָב. בלי נקודה בבטן.','כּוֹכָב','⭐',2,'עגולה כמו כּ, אבל בלי הנקודה. בלי נקודה היא נשמעת כמו ח.'],
+ ['ך','כָף סוֹפִית','ח. באה רק בסוף מילה.','מֶלֶךְ','👑',-1,'קו ארוך שיורד מתחת לשורה, עם גג למעלה.'],
+ ['ק','קוֹף','ק, כמו בתחילת קוֹף. נשמעת כמו כּ.','קוֹף','🐒',0,'הרגל השמאלית שלה ארוכה ויורדת מתחת לשורה.'],
+ ['צ','צָדִי','צ, כמו בתחילת צָב.','צָב','🐢',0,'יש לה זרוע קטנה למעלה, והבסיס שלה ישר.'],
+ ['ץ','צָדִי סוֹפִית','צ. באה רק בסוף מילה.','עֵץ','🌳',-1,'הקו שלה יורד ישר מתחת לשורה.'],
+ ['ח','חֵית','ח, כמו בתחילת חָתוּל.','חָתוּל','🐈',0,'שתי הרגליים מחוברות לגג. ב־ה הרגל השמאלית לא נוגעת, וב־ת יש לה כף רגל.'],
+ ['ע','עַיִן','לבדה היא כמעט לא נשמעת, כמו א. היא משמיעה את התנועה שלה.','עֵץ','🌳',0,'שתי זרועות, והשמאלית יורדת עד לבסיס.'],
+ ['פּ','פֵּא','פּ, כמו בתחילת פִּיל.','פִּיל','🐘',0,'יש לה לשון קטנה בפנים ונקודה בבטן.'],
+ ['פ','פֵא','פ (f), כמו באמצע טֶלֶפוֹן. בלי נקודה בבטן.','טֶלֶפוֹן','☎️',2,'אותה צורה כמו פּ, אבל בלי הנקודה.'],
+ ['ף','פֵא סוֹפִית','פ (f). באה רק בסוף מילה.','כַּף','🥄',-1,'קו ארוך שיורד מתחת לשורה, עם לשון קטנה למעלה.'],
+ ['ס','סָמֶךְ','ס, כמו בתחילת סוּס.','סוּס','🐴',0,'עגולה כמו טבעת. ם סגורה ומרובעת.'],
+ ['ט','טֵית','ט. נשמעת כמו ת.','טָוָס','🦚',0,'עגולה למטה. למעלה היא פתוחה, והצד הימני מתקפל פנימה.'],
+ ['ז','זַיִן','ז, כמו בתחילת זֶבְּרָה.','זֶבְּרָה','🦓',0,'כמו ו, אבל הראש שלה רחב לשני הצדדים.'],
+ ['שׂ','שִׂין','ס. נקודה למעלה בצד שמאל.','שָׂדֶה','🌾',0,'אותה צורה כמו שׁ. הנקודה בצד ימין: שׁ. הנקודה בצד שמאל: שׂ, ונשמעת ס.']
+];
+/* vowel: [sign, name, sound, tip] — אָ אַ are the same sound, and so on */
+const TVOW=[
+ ['ָ','קָמַץ','אָ','קו קטן עם רגל באמצע, מתחת לאות.'],
+ ['ַ','פַּתָּח','אַ','קו ישר מתחת לאות. נשמע בדיוק כמו קָמַץ.'],
+ ['ִ','חִירִיק','אִ','נקודה אחת מתחת לאות.'],
+ ['ִי','חִירִיק מָלֵא','אִי','נקודה מתחת לאות, ואחריה י. ה־י לא נשמעת לבד.'],
+ ['ֹ','חוֹלָם','אֹ','נקודה מעל האות, בצד שמאל.'],
+ ['וֹ','חוֹלָם מָלֵא','אוֹ','ו עם נקודה מעל הראש.'],
+ ['ֻ','קֻבּוּץ','אֻ','שלוש נקודות באלכסון מתחת לאות.'],
+ ['וּ','שׁוּרוּק','אוּ','ו עם נקודה בבטן. נשמע כמו קֻבּוּץ.'],
+ ['ֵ','צֵירֵי','אֵ','שתי נקודות זו ליד זו מתחת לאות.'],
+ ['ֶ','סֶגּוֹל','אֶ','שלוש נקודות, כמו משולש הפוך. נשמע כמו צֵירֵי.'],
+ ['ְ','שְׁוָא','אְ','שתי נקודות זו מעל זו. בתחילת מילה נשמע קצר מאוד: בְּ, שְׁ. באמצע מילה, אחרי תנועה, בדרך כלל לא נשמע: מִשְׁ־נָה.'],
+ ['ֲ','חֲטַף פַּתָּח','אֲ','שְׁוָא עם פַּתָּח לידו. נשמע אַ, קצר.'],
+ ['ֱ','חֲטַף סֶגּוֹל','אֱ','שְׁוָא עם סֶגּוֹל לידו. נשמע אֶ, קצר.'],
+ ['ֳ','חֲטַף קָמַץ','אֳ','שְׁוָא עם קָמַץ לידו. נשמע אוֹ, קצר.']
+];
+/* the course. L: new letters, V: new vowels, W: words, S: short sentences — only what was taught */
+const TLESSONS=[
+ {p:'a',L:['א','בּ'],V:['ָ','ַ'],W:['אַבָּא','בָּא'],S:['אַבָּא בָּא.']},
+ {p:'a',L:['מ','ם','ה'],W:['מָה','בָּמָה','הַבָּא','בָּאָה'],S:['מָה הַבָּא?']},
+ {p:'a',L:['ל','ת'],W:['בַּת','תָּם','אַתָּה','לָמָּה','הַבַּת','אַל'],S:['הַבַּת בָּאָה.','אַתָּה בָּא?']},
+ {p:'a',L:['שׁ','ר'],W:['שָׁם','שַׁבָּת','הַר','שָׁר','תָּמָר','שַׁמָּשׁ','רָשַׁם'],S:['אַבָּא שָׁם.','הַשַּׁבָּת בָּאָה.']},
+ {p:'a',L:['נ','ן','ב'],W:['לָבָן','בָּנָה','שָׁנָה','נָשַׁם','לָבַשׁ','מָן','נָהָר'],S:['אַבָּא בָּנָה.','אַבָּא לָבַשׁ לָבָן.']},
+ {p:'a',L:['ד','ג'],W:['דָּג','גַּם','גַּן','גָּדַל','דָּבָר','גָּמָל','דָּגָן'],S:['הַדָּג בַּנָּהָר.','גַּם אַתָּה בָּא?']},
+ {p:'a',L:['י','ו'],W:['יָד','יָם','וָו','יָשָׁן','יָשַׁב','דַּיָּג','יָרַד'],S:['הַדָּג בַּיָּם.','הַדַּיָּג יָשַׁב.']},
+ {p:'a',L:['כּ','כ','ך'],W:['כַּד','כָּתַב','כָּךְ','מָלַךְ','הָלַךְ','בָּכָה','לָכַד'],S:['אַבָּא הָלַךְ.','הַכַּד שָׁם.']},
+ {p:'a',L:['ק','צ','ץ'],W:['קָם','צָב','צַד','קָרָא','רָץ','קָצָר','שָׁקַד','קָנָה'],S:['הַצָּב קָם.','הַגָּמָל רָץ.']},
+ {p:'a',L:['ח','ע'],W:['חַג','חָם','חָלָב','עָנָן','עָבַר','עָשָׁן','חַלָּה','שַׁעַר','חָכָם'],S:['הַחַלָּה חַמָּה.','עָנָן עָבַר.']},
+ {p:'a',L:['פּ','פ','ף'],W:['פַּת','כַּף','דַּף','פָּרָה','נָפַל','יָפָה','חָפַר','פַּחַד','פַּעַם'],S:['הַפָּרָה בַּגַּן.','הַשַּׁבָּת יָפָה.']},
+ {p:'a',L:['ס','ט','ז','שׂ'],W:['סַל','טַל','זָהָב','שָׂם','שָׂמַח','טָעַם','סָבָא','טָס','סָגַר'],S:['סָבָא שָׂמַח.','הַזָּהָב בַּסַּל.']},
+ {p:'i',V:['ִ','ִי'],W:['מִי','עִם','אִם','פִּיל','שִׁיר','סִיר','עִיר','קִיר','חִטָּה','אִמָּא','שִׁירָה','סִימָן'],S:['מִי בָּא?','אִמָּא שָׁרָה שִׁיר.']},
+ {p:'o',V:['ֹ','וֹ'],W:['דֹּב','קוֹף','שָׁלוֹם','אוֹר','שׁוֹפָר','יוֹם','טוֹב','לֹא','רֹאשׁ','מָקוֹם','כּוֹכָב','שָׁעוֹן','בָּלוֹן','מָטוֹס','תּוֹרָה','תּוֹדָה'],S:['שַׁבָּת שָׁלוֹם!','תּוֹדָה רַבָּה.','יוֹם טוֹב.']},
+ {p:'u',V:['ֻ','וּ'],W:['סוּס','תּוּת','שׁוּק','חֻמָּשׁ','סֻכָּה','שׁוּעָל','עוּגָה','גּוּף','לוּחַ','תַּפּוּחַ','קוּם','אוֹטוֹבּוּס'],S:['הַסֻּכָּה יָפָה.','הַסּוּס רָץ.']},
+ {p:'e',V:['ֵ','ֶ'],W:['סֵפֶר','כֶּלֶב','עֵץ','פֶּרַח','גֶּשֶׁם','שֶׁמֶשׁ','לֶחֶם','גֶּזֶר','דֶּלֶת','נֵר','מֶלֶךְ','בֵּן','חֶדֶר','קֶשֶׁת','בֵּיצָה'],S:['הַסֵּפֶר טוֹב.','הַנֵּר דּוֹלֵק.']},
+ {p:'sh',V:['ְ'],W:['דְּבַשׁ','בְּרָכָה','מְנוֹרָה','גְּלִידָה','מְכוֹנִית','מִשְׁנָה','תְּפִלָּה','גְּמָרָא','מַחְבֶּרֶת','מַפְתֵּחַ','עַכְבָּר','פַּרְפַּר'],S:['הַמְּנוֹרָה דּוֹלֶקֶת.','אַבָּא לוֹמֵד גְּמָרָא.']},
+ {p:'h',V:['ֲ','ֱ','ֳ'],W:['אֲנִי','אֱמֶת','חֲלוֹם','אֲרוֹן','עֲנָבִים','חֲנֻכָּה','אֳנִיָּה','עֲבוֹדָה','אֱמוּנָה'],S:['אֲנִי לוֹמֵד תּוֹרָה.','חֲנֻכָּה שָׂמֵחַ!']}
+].map((l,i)=>Object.assign({id:'t'+(i+1),L:[],V:[]},l));
+const TPARTS={a:'קָמַץ וּפַתָּח: כל האותיות',i:'חִירִיק',o:'חוֹלָם',u:'שׁוּרוּק וְקֻבּוּץ',e:'צֵירֵי וְסֶגּוֹל',sh:'שְׁוָא',h:'חֲטָפִים'};
+const TLINFO=Object.fromEntries(TLET.map(x=>[x[0],x])),TVINFO=Object.fromEntries(TVOW.map(x=>[x[0],x]));
+/* what each letter and vowel sounds like, so that a choice never offers two answers that sound the same (אָ = אַ, ת = ט) */
+const TSND={'א':'','ע':'','ה':'h','בּ':'b','ב':'v','ו':'v','ג':'g','ד':'d','ז':'z','ח':'x','כ':'x','ך':'x','ט':'t','ת':'t','י':'y','כּ':'k','ק':'k',
+ 'ל':'l','מ':'m','ם':'m','נ':'n','ן':'n','ס':'s','שׂ':'s','פּ':'p','פ':'f','ף':'f','צ':'c','ץ':'c','ר':'r','שׁ':'S'};
+const TVSND={'ָ':'a','ַ':'a','ֲ':'a','ִ':'i','ִי':'i','ֹ':'o','וֹ':'o','ֳ':'o','ֻ':'u','וּ':'u','ֵ':'e','ֶ':'e','ֱ':'e','ְ':'ə'};
+const TFINAL='םןךףץ',TGUTT=['א','ה','ח','ע'];
+const tSyl=(l,v)=>{if(v==='וֹ'||v==='וּ')return (l+v).normalize('NFC');if(v==='ִי')return (l+'ִ').normalize('NFC')+'י';return (l+v).normalize('NFC')};
+const tOk=(l,v)=>!TFINAL.includes(l)&&!(v==='ְ'&&TGUTT.includes(l))&&!(['ֲ','ֱ','ֳ'].includes(v)&&!TGUTT.includes(l))&&!(v==='ִי'&&l==='י')&&!((v==='וֹ'||v==='וּ'||v==='ֹ')&&l==='ו');
+const tVname=v=>TVINFO[v][1].replace(' מָלֵא','');
+const tChant=(l,v)=>`${tVname(v)} ${TLINFO[l][1]} ${tSyl(l,v)}`;
+/* everything learned up to and including lesson i */
+function tUpTo(i){const L=[],V=[],W=[];TLESSONS.slice(0,i+1).forEach(x=>{L.push(...x.L);V.push(...x.V);W.push(...x.W)});return {L,V,W}}
+/* the syllables a lesson practises: new letters with every vowel learned so far, or every letter learned so far with the new vowels */
+function tLessonSyl(i){const T=TLESSONS[i],all=tUpTo(i),out=[];
+  if(T.L.length)T.L.forEach(l=>all.V.forEach(v=>{if(tOk(l,v))out.push({l,v})}));
+  else all.L.forEach(l=>T.V.forEach(v=>{if(tOk(l,v))out.push({l,v})}));
+  return out.map(x=>Object.assign(x,{s:tSyl(x.l,x.v),k:TSND[x.l]+TVSND[x.v]}))}
+function tAllSyl(i){const all=tUpTo(i),out=[];all.L.forEach(l=>all.V.forEach(v=>{if(tOk(l,v))out.push({l,v,s:tSyl(l,v),k:TSND[l]+TVSND[v]})}));return out}
+const tTitle=T=>[...T.L,...T.V.map(v=>tSyl('א',v))].join(' ');
+const tWordEmo=w=>{const x=WORDS.find(a=>a[0]===w);return x?x[1]:''};
+const tState=()=>S.teach||(S.teach={done:{}});
+const tNext=()=>{const d=tState().done;const i=TLESSONS.findIndex(x=>!(d[x.id]>=80));return i<0?null:i};
+
+/* write the letter with a finger: the letter is drawn faint, and the child goes over it */
+function tracePad(host,glyph){
+  host.innerHTML=`<div class="trace"><canvas aria-label="כתבו את האות באצבע"></canvas><button class="btn small" type="button">מחיקה</button></div>`;
+  const cv=$('canvas',host),ctx=cv.getContext('2d'),dpr=window.devicePixelRatio||1;
+  const size=Math.min(240,Math.max(160,host.clientWidth||240));
+  cv.style.width=cv.style.height=size+'px';cv.width=cv.height=size*dpr;ctx.scale(dpr,dpr);
+  const css=getComputedStyle(document.documentElement);
+  function bg(){ctx.clearRect(0,0,size,size);ctx.fillStyle=css.getPropertyValue('--line').trim()||'#ddd';
+    ctx.font=`${Math.round(size*.72)}px ${css.getPropertyValue('--read-font')}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+    ctx.fillText(glyph,size/2,size*.54)}
+  bg();let down=false,last=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{down=true;last=pt(e);cv.setPointerCapture(e.pointerId);e.preventDefault()};
+  cv.onpointermove=e=>{if(!down)return;const p=pt(e);ctx.strokeStyle=css.getPropertyValue('--accent').trim();ctx.lineWidth=Math.max(8,size/18);ctx.lineCap=ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();last=p};
+  cv.onpointerup=cv.onpointercancel=()=>{down=false};
+  $('button',host).onclick=bg;
+}
+
+function viewTeach(m){
+  const ST=tState();
+  list();
+  function list(){
+    stopAll();
+    const nx=tNext();
+    let lastP='';
+    m.innerHTML=`<header class="vh"><h2>לימוד קריאה</h2><p>מלמדים לקרוא מההתחלה, אות אחרי אות. בכל שיעור לומדים אותיות או תנועה חדשה, מצרפים אותן להברות, ואז קוראים מילים ומשפטים שבנויים רק ממה שכבר נלמד.</p></header>
+     ${nx!==null?`<a class="reco" href="#" id="tGo"><span class="stile read" aria-hidden="true">${TLESSONS[nx].L[0]||tSyl('א',TLESSONS[nx].V[0])}</span>
+       <div><p class="eyebrow sun">${Object.keys(ST.done).length?'ממשיכים':'מתחילים'}</p><h3>שיעור ${nx+1}: <span class="read" style="letter-spacing:.2em">${tTitle(TLESSONS[nx])}</span></h3><p class="muted">${TPARTS[TLESSONS[nx].p]}</p></div>
+       <span class="btn primary">לשיעור</span></a>`:`<div class="tip"><h3>כל השיעורים הושלמו!</h3><p>הילד מכיר את כל האותיות והתנועות. עכשיו ממשיכים לשלבי התרגול: צירופים, מילים וקריאה בשטף.</p></div>`}
+     <details class="desk guide"><summary><b>למבוגר שמלמד: איך עובדים עם השיעורים</b></summary>
+      <ul>
+       <li>שיעור קצר בכל יום, 10 עד 15 דקות. שיעור אחד יכול להימשך כמה ימים, ואין בזה שום בעיה.</li>
+       <li>לכל שיעור ארבעה חלקים: <b>הכרות</b> (המבוגר מראה ואומר, והילד חוזר), <b>צירוף</b> (קוראים יחד בניגון: קָמַץ בֵּית בָּ), <b>שמע ובחר</b> (הילד מקשיב ובוחר לבד), ו<b>קריאה לבד</b>.</li>
+       <li>מדגישים את הצליל של האות, ולא רק את שמה: האות בּ נשמעת "בּ".</li>
+       <li>אותיות שנראות דומות (ב–כ, ד–ר, ה–ח–ת, ו–ז) נלמדות בשיעורים רחוקים זה מזה. בכל אחת יש סימן שעוזר להבדיל אותה מהאחרות.</li>
+       <li>כל מילה ומשפט בשיעור בנויים רק מאותיות ומתנועות שכבר נלמדו. כך הילד באמת קורא, ולא מנחש.</li>
+       <li>הילד מצביע באצבע מתחת לכל אות בזמן שהוא קורא. כותבים כל אות חדשה באצבע ואומרים את הצליל שלה: רואים, שומעים, אומרים וכותבים.</li>
+       <li>עוברים לשיעור הבא כשהילד מצליח ב־80 אחוז לפחות. אם לא, חוזרים על אותו שיעור מחר. כל שיעור כולל גם חזרה על מה שנלמד קודם.</li>
+       <li>הקול של התוכנה קורא בהגייה הרגילה בארץ. מי שמלמד בהגייה אחרת, למשל קָמַץ שנשמע "אוֹ", יכול לקרוא בעצמו בקול במקום הקול של התוכנה.</li>
+      </ul></details>
+     ${TLESSONS.map((T,i)=>{const sc=ST.done[T.id],part=T.p==='a'?'a':'v';const hd=part!==lastP?`${i?'</div>':''}<h3 class="sec-t" style="margin-top:20px">${part==='a'?'חלק א׳: כל האותיות, עם קָמַץ וּפַתָּח':'חלק ב׳: שאר התנועות'}</h3><div class="tlist">`:'';lastP=part;
+       return hd+`<button type="button" class="tles${sc>=80?' done':''}${i===nx?' now':''}" data-i="${i}"><span class="tn">${sc>=80?'✓':i+1}</span><span class="read tt">${tTitle(T)}</span>${T.p!=='a'?`<span class="small">${TPARTS[T.p]}</span>`:''}<span class="muted small">${sc!=null?`ציון ${sc}%`:i===nx?'הבא בתור':''}</span></button>`}).join('')}</div>`;
+    if(nx!==null)$('#tGo').onclick=e=>{e.preventDefault();lesson(nx)};
+    $$('.tles',m).forEach(b=>b.onclick=()=>lesson(Number(b.dataset.i)));
+  }
+
+  function lesson(i){
+    stopAll();window.scrollTo(0,0);
+    const T=TLESSONS[i],syl=tLessonSyl(i),prev=i?tUpTo(i-1):{L:[],V:[],W:[]};
+    const items=[...T.L.map(l=>({t:'l',g:l})),...T.V.map(v=>({t:'v',g:v}))];
+    const STEPS=['הכרות','צירוף','שמע ובחר','קריאה לבד','סיכום'];
+    let step=0;const score={c:0,t:0};
+    m.innerHTML=`<header class="vh"><button class="btn small" id="tBack" type="button">→ כל השיעורים</button>
+      <h2 style="margin-top:10px">שיעור ${i+1}: <span class="read" style="letter-spacing:.25em">${tTitle(T)}</span></h2><p>${TPARTS[T.p]}</p></header>
+      <ol class="tsteps" id="tSteps">${STEPS.map((s,k)=>`<li data-k="${k}">${s}</li>`).join('')}</ol>
+      <section class="desk stack" id="tStage"></section>`;
+    $('#tBack').onclick=list;
+    const stage=$('#tStage');
+    function go(k){stopAll();step=k;$$('#tSteps li').forEach(li=>{const n=Number(li.dataset.k);li.className=n<k?'past':n===k?'cur':''});
+      [intro,blend,choose3,readAlone,summary][k]();window.scrollTo(0,0)}
+    const navRow=(label,fn)=>{const d=document.createElement('div');d.className='row';d.style.justifyContent='center';
+      d.innerHTML=`<button class="btn primary lg" type="button">${label}</button>`;stage.append(d);d.firstChild.onclick=fn};
+    go(0);
+
+    /* 1. meet the new letters and vowels — the adult shows and says, the child repeats */
+    function intro(){
+      let sel=0;
+      draw();
+      function draw(){
+        const it=items[sel];
+        stage.innerHTML=`<p class="muted small"><b>למבוגר:</b> מראים את ${it.t==='l'?'האות':'התנועה'}, אומרים את השם ואת הצליל, והילד חוזר אחריכם. ${it.t==='l'?'אחר כך הילד כותב את האות באצבע ואומר את הצליל.':''}</p>
+          ${items.length>1?`<div class="chips">${items.map((x,k)=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===sel}"><span class="read" style="letter-spacing:0">${x.t==='l'?x.g:tSyl('א',x.g)}</span></button>`).join('')}</div>`:''}
+          <div id="tCard"></div>`;
+        $$('.chips .chip',stage).forEach(b=>b.onclick=()=>{sel=Number(b.dataset.k);draw()});
+        const c=$('#tCard');
+        if(it.t==='l'){const [g,name,sound,kw,emo,hi,tip]=TLINFO[it.g];const cs=clusters(kw),h=hi<0?cs.length-1:hi;
+          c.innerHTML=`<div class="tintro"><div class="bigl paper" aria-hidden="true">${g}</div>
+            <div class="stack" style="gap:10px;min-width:0"><h3 style="font-size:1.6rem"><span class="read" style="letter-spacing:0">${name}</span></h3>
+             <p>${sound}</p>
+             <p class="row"><span style="font-size:2.4rem" aria-hidden="true">${emo}</span><span class="read" style="font-size:1.6em;letter-spacing:.05em">${cs.map((x,k)=>k===h?`<span class="hl">${x.t}</span>`:x.t).join('')}</span></p>
+             <p class="note">${tip}</p>
+             <div class="row"><button class="btn primary" id="tName" type="button">שם האות</button><button class="btn" id="tKw" type="button">המילה</button></div></div>
+            <div class="stack" style="gap:6px;justify-items:center"><span class="muted small">כתבו באצבע:</span><div id="tTrace"></div></div></div>`;
+          $('#tName').onclick=()=>speak(name);$('#tKw').onclick=()=>speak(kw);
+          tracePad($('#tTrace'),g);speak(name);
+        }else{const [v,name,sound,tip]=TVINFO[it.g];const ex=tUpTo(i).L.filter(l=>tOk(l,v)).slice(0,8);
+          c.innerHTML=`<div class="tintro"><div class="bigl paper" aria-hidden="true">${tSyl('א',v)}</div>
+            <div class="stack" style="gap:10px;min-width:0"><h3 style="font-size:1.6rem"><span class="read" style="letter-spacing:0">${name}</span></h3>
+             <p>נשמע <b class="read" style="letter-spacing:0">${sound}</b>. ${tip}</p>
+             <p class="muted small">הקישו כדי לשמוע:</p>
+             <div class="chips">${ex.map(l=>`<button type="button" class="chip tsay" data-say="${tChant(l,v)}"><span class="read" style="letter-spacing:0;font-size:1.4rem">${tSyl(l,v)}</span></button>`).join('')}</div>
+             <div class="row"><button class="btn primary" id="tName" type="button">שם התנועה</button></div></div></div>`;
+          $('#tName').onclick=()=>speak(name);$$('.tsay',c).forEach(b=>b.onclick=()=>speak(b.dataset.say));speak(name);
+        }
+        navRow(sel<items.length-1?'הבא':'לצירוף ←',()=>{if(sel<items.length-1){sel++;draw()}else go(1)});
+      }
+    }
+
+    /* 2. blend — letter and vowel come together; everyone reads the chant together */
+    function blend(){
+      let cur=syl[0];
+      stage.innerHTML=`<p class="muted small"><b>למבוגר:</b> קוראים יחד, בקול ובניגון: שם התנועה, שם האות, והצירוף. למשל: <span class="read" style="letter-spacing:0;font-size:1.25rem">${tChant(syl[0].l,syl[0].v)}</span>. אחר כך הילד קורא לבד, ומצביע באצבע.</p>
+        <div class="blend paper" id="tBl" aria-live="polite"></div>
+        <div class="row" style="justify-content:center"><button class="btn primary" id="tJoin" type="button">לחבר</button><button class="btn" id="tAll" type="button">ניגון של כל הצירופים</button></div>
+        <div class="tgrid">${syl.map((x,k)=>`<button type="button" class="tsyl read" data-k="${k}">${x.s}</button>`).join('')}</div>`;
+      const bl=$('#tBl');
+      function show(x,anim){cur=x;const vm=x.v==='וֹ'||x.v==='וּ'?x.v:'◌'+(x.v==='ִי'?'ִי':x.v);
+        bl.innerHTML=`<span class="bl-c read">${x.l}</span><span class="bl-op">+</span><span class="bl-v read">${vm}</span><span class="bl-op">=</span><span class="bl-r read${anim?' pop':''}">${anim?x.s:'?'}</span>`;
+        $$('.tsyl',stage).forEach(b=>b.classList.toggle('on',syl[Number(b.dataset.k)]===x))}
+      show(cur,false);
+      $('#tJoin').onclick=()=>{show(cur,true);speak(tChant(cur.l,cur.v))};
+      $$('.tsyl',stage).forEach(b=>b.onclick=()=>{const x=syl[Number(b.dataset.k)];show(x,true);speak(tChant(x.l,x.v))});
+      let run=0;
+      $('#tAll').onclick=async()=>{const me=++run;for(const x of syl){if(me!==run||step!==1||!document.body.contains(bl))return;show(x,true);await speak(tChant(x.l,x.v),{queue:true});await sleep(250)}};
+      navRow('לשמע ובחר ←',()=>{run++;go(2)});
+    }
+
+    /* 3. hear and choose — checked automatically; about a third are review from earlier lessons */
+    function choose3(){
+      const pool=[...syl.map(x=>({...x,t:'s'})),...T.W.map(w=>({t:'w',s:w}))];
+      const rev=i?[...tAllSyl(i-1).map(x=>({...x,t:'s'})),...prev.W.map(w=>({t:'w',s:w}))]:[];
+      const N=8,rounds=[];
+      for(let r=0;r<N;r++)rounds.push(rev.length&&r%3===2?pick(rev):pick(pool));
+      const inv=tAllSyl(i),allW=tUpTo(i).W;
+      let r=0,c0=0;
+      next();
+      function opts(x){
+        if(x.t==='w'){const o=shuffle(allW.filter(w=>w!==x.s&&normW(w)!==normW(x.s))).sort((a,b)=>Math.abs(a.length-x.s.length)-Math.abs(b.length-x.s.length)).slice(0,2);return shuffle([x.s,...o])}
+        const seen=new Set([x.k]),o=[];
+        const add=y=>{if(y&&!seen.has(y.k)&&o.length<2){seen.add(y.k);o.push(y.s)}};
+        add(shuffle(inv.filter(y=>y.l===x.l)).find(y=>!seen.has(y.k)));
+        const conf=(CONFUSE[base(x.l)]||'').split('');add(shuffle(inv.filter(y=>conf.includes(base(y.l))&&TVSND[y.v]===TVSND[x.v])).find(y=>!seen.has(y.k)));
+        shuffle(inv).forEach(add);
+        return shuffle([x.s,...o])}
+      function next(){
+        if(r>=N){score.c+=c0;score.t+=N;stage.innerHTML=`<p class="center feedback ok">${c0} מתוך ${N} נכון בפעם הראשונה.</p>`;navRow('לקריאה לבד ←',()=>go(3));return}
+        const x=rounds[r],os=opts(x);let tries=0;
+        const say=()=>speak(x.t==='s'?x.s:x.s);
+        stage.innerHTML=`<p class="muted small"><b>למבוגר:</b> הילד מקשיב ובוחר לבד. אפשר לשמוע שוב כמה פעמים שרוצים.</p>
+          <p class="center muted">${r+1} מתוך ${N}</p>
+          <div class="row" style="justify-content:center"><button class="btn primary lg" id="tHear" type="button">שמיעה</button></div>
+          <div class="gopts row" style="justify-content:center">${os.map(o=>`<button type="button" class="qopt tbig" data-a="${o}">${o}</button>`).join('')}</div>
+          <p class="feedback center" id="tFb"></p>`;
+        $('#tHear').onclick=say;later(say,300);
+        $$('.qopt',stage).forEach(b=>b.onclick=()=>{tries++;const fb=$('#tFb');
+          if(b.dataset.a===x.s){b.classList.add('right');$$('.qopt',stage).forEach(q=>q.disabled=true);
+            const ok=tries===1;if(ok)c0++;stat('teach',ok);if(x.t==='s')grade('syl:'+x.s,ok);
+            fb.className='feedback center ok';fb.textContent=pick(PRAISE);later(()=>{r++;next()},900)}
+          else{b.classList.add('wrong','shake');b.disabled=true;fb.className='feedback center bad';fb.textContent='זה '+b.dataset.a+'. הקשיבו שוב.';
+            later(say,900)}});
+      }
+    }
+
+    /* 4. read alone, aloud — the adult marks fairly, or the program listens to whole words */
+    function readAlone(){
+      const list=[...shuffle(syl).slice(0,4).map(x=>({t:'s',s:x.s,x})),...shuffle(T.W).slice(0,6).map(w=>({t:'w',s:w})),...T.S.map(s=>({t:'p',s}))];
+      const again=new Set();let k=0,c0=0,first=list.length;
+      next();
+      function next(){
+        if(k>=list.length){score.c+=c0;score.t+=first;stage.innerHTML=`<p class="center feedback ok">${c0} מתוך ${first} נקראו נכון בפעם הראשונה.</p>`;navRow('לסיכום ←',()=>go(4));return}
+        const it=list[k],isRe=k>=first;
+        const body=it.t==='s'?it.s:it.t==='w'?sylHTML(it.s):sentHTML(it.s);
+        stage.innerHTML=`<p class="muted small"><b>למבוגר:</b> הילד קורא לבד, בקול, ומצביע באצבע. מסמנים בהגינות. אם הייתה טעות, שומעים יחד וקוראים שוב.</p>
+          <p class="center muted">${isRe?'עוד פעם':(k+1)+' מתוך '+first}</p>
+          <div class="paper card"><div class="big read${it.t==='p'?' tsent':''}" id="tIt">${body}</div>${it.t==='w'&&tWordEmo(it.s)?`<div class="temo" id="tEmo" hidden>${tWordEmo(it.s)}</div>`:''}</div>
+          <div class="row" style="justify-content:center" data-voice hidden>${it.t!=='s'?`<button class="btn" id="tMic" type="button">${MIC} <span>קריאה בקול, והתוכנה מקשיבה</span></button>`:''}</div>
+          <p class="center feedback" id="tVfb" aria-live="polite"></p>
+          <div class="row" style="justify-content:center"><button class="btn good lg" id="tYes" type="button">קרא נכון</button><button class="btn warn lg" id="tNo" type="button">צריך עוד תרגול</button><button class="btn lg" id="tHear" type="button">שמיעה</button></div>`;
+        voiceUI();
+        const done=ok=>{if(!isRe){if(ok)c0++;stat('teach',ok);if(it.t==='s')grade('syl:'+it.s,ok)}
+          if(!ok&&!isRe&&!again.has(it.s)){again.add(it.s);list.push(it)}
+          if(ok){award(1);const e=$('#tEmo');if(e)e.hidden=false}
+          $('#tYes').disabled=$('#tNo').disabled=true;
+          if(!ok)speak(it.t==='s'?tChant(it.x.l,it.x.v):it.s);
+          later(()=>{k++;next()},ok?(it.t==='w'&&tWordEmo(it.s)?1300:700):2200)};
+        $('#tYes').onclick=()=>done(true);$('#tNo').onclick=()=>done(false);
+        $('#tHear').onclick=()=>speak(it.t==='s'?tChant(it.x.l,it.x.v):it.s);
+        const mic=$('#tMic');
+        if(mic){let sess=null;const vfb=$('#tVfb');
+          mic.onclick=()=>{if(sess){sess.stop().catch(()=>{});return}let got='';
+            sess=listen({onPartial:t=>{if(t)vfb.textContent='שומע: '+t},onFinal:t=>{got+=' '+t;if(it.t==='w'&&sess)sess.stop().catch(()=>{})},
+              onState:s=>{mic.classList.toggle('on',s!=='idle');mic.lastChild.textContent=s==='idle'?'קריאה בקול, והתוכנה מקשיבה':'מקשיב... (לחצו לעצירה)'},
+              onEnd:r=>{sess=null;if(VOICE_ERR[r]){vfb.className='center feedback bad';vfb.textContent=VOICE_ERR[r];return}
+                if(!got.trim()){vfb.className='center feedback';vfb.textContent='לא שמעתי. נסו שוב, בקול ובבירור.';return}
+                const want=it.s.split(/\s+/).map(w=>w.replace(/[^א-ת֑-ׇ]/g,'')).filter(Boolean),h=heardTokens(got);
+                const ok=want.every(w=>h.some(x=>sameW(w,x)));
+                vfb.className='center feedback '+(ok?'ok':'bad');vfb.textContent=`שמעתי "${got.trim()}".`+(ok?' '+pick(PRAISE):' המבוגר יכול לסמן אם הקריאה הייתה נכונה.');
+                if(ok&&!$('#tYes').disabled)done(true)}});
+            later(()=>{if(sess)sess.stop().catch(()=>{})},it.t==='p'?12000:7000)}}
+      }
+    }
+
+    /* 5. summary — move on at 80% */
+    function summary(){
+      const pct=score.t?Math.round(100*score.c/score.t):0,ok=pct>=80,prevBest=ST.done[T.id];
+      ST.done[T.id]=Math.max(prevBest||0,pct);save();award(ok?5:2);
+      stage.innerHTML=`<div class="center stack" style="justify-items:center">
+         <div class="goal" style="width:110px;height:110px">${ring(pct,110,11,ok?'done':'')}<div class="goal-in"><b>${pct}%</b></div></div>
+         <h3>${ok?pick(PRAISE)+' השיעור הושלם.':'עבודה טובה! כדאי לחזור על השיעור הזה מחר.'}</h3>
+         <p class="muted">${ok?(i<TLESSONS.length-1?'אפשר לעבור לשיעור הבא. מחר כדאי להתחיל בקריאה חוזרת של המילים מהשיעור הזה.':'כל השיעורים הושלמו! עכשיו ממשיכים לשלבי התרגול.'):'עוברים לשיעור הבא כשמצליחים ב־80 אחוז לפחות. חזרה נוספת מחזקת את מה שנלמד.'}</p>
+         <div class="row" style="justify-content:center">${ok&&i<TLESSONS.length-1?`<button class="btn primary lg" id="tNx" type="button">לשיעור ${i+2}</button>`:''}<button class="btn lg" id="tAgain" type="button">עוד פעם</button><button class="btn lg" id="tList" type="button">כל השיעורים</button></div></div>`;
+      if($('#tNx'))$('#tNx').onclick=()=>lesson(i+1);
+      $('#tAgain').onclick=()=>lesson(i);$('#tList').onclick=list;
     }
   }
 }
@@ -1526,7 +1871,7 @@ function chart(arr){
 /* ---------- progress ---------- */
 function viewProgress(m){
   const daysN=Object.keys(S.days).length;
-  const rows=[['first','צליל פותח'],['count','ספירת הברות'],['blend','חיבור הברות'],['find','מציאת אותיות'],['syll','צירופים'],['words','קריאת מילים'],['spell','כתיבת מילים'],['voice','מילים בקול (הקשבה)'],['vread','קטעים בציון 95 ומעלה (הקשבה)'],['compr','שאלות הבנה'],['gram','דקדוק'],['aram','מילים בארמית'],['aramr','כללי הארמית'],['roots','שורשים']];
+  const rows=[['teach','שיעורי קריאה'],['first','צליל פותח'],['count','ספירת הברות'],['blend','חיבור הברות'],['find','מציאת אותיות'],['syll','צירופים'],['words','קריאת מילים'],['spell','כתיבת מילים'],['voice','מילים בקול (הקשבה)'],['vread','קטעים בציון 95 ומעלה (הקשבה)'],['compr','שאלות הבנה'],['gram','דקדוק'],['aram','מילים בארמית'],['aramr','כללי הארמית'],['roots','שורשים']];
   const barsHTML=rs=>`<div class="bars">${rs.map(([k,n])=>{const s=S.stats[k];const p=s&&s.t?Math.round(100*s.c/s.t):0;
       return `<div class="barrow"><span>${n}</span><span class="track"><i style="width:${p}%;${p>=90?'background:var(--ok)':''}"></i></span><span class="v">${s&&s.t?p+'% · '+s.t:'—'}</span></div>`}).join('')}</div>`;
   const vrows=VGROUPS.map(v=>['v:'+v.id,`<span class="read" style="font-size:1.3rem;letter-spacing:0;word-spacing:normal">${v.name}</span>`]);
@@ -2178,6 +2523,8 @@ function viewAbout(m){
     <li><b>גופנים מיוחדים לדיסלקטים</b> לא הראו יתרון במחקרים מבוקרים. לכן התוכנה מציעה גופנים נקיים.<div class="cite">Wery & Diliberto, 2017; Kuster et al., 2018</div></li>
     <li><b>חזרה מרווחת:</b> פריט שנקרא בטעות חוזר מהר, ופריט שנקרא נכון כמה פעמים חוזר לעתים רחוקות יותר.</li>
    </ul>
+   <h3>לימוד קריאה מההתחלה</h3>
+   <p>השיעורים בנויים לפי הסדר המקובל בחדר: קודם כל האותיות עם קָמַץ ופַּתָּח, ואחר כך שאר התנועות, אחת אחרי השנייה, וקוראים יחד בניגון "קָמַץ בֵּית בָּ". לסדר הזה הוספנו את מה שהמחקר מצא שעוזר: הוראה מפורשת ושיטתית של הקשר בין אות לצליל, מעט אותיות חדשות בכל שיעור, אותיות דומות שנלמדות בשיעורים רחוקים, מילים ומשפטים שבנויים רק ממה שכבר נלמד, כתיבת האות באצבע, חזרה על מה שנלמד קודם בכל שיעור, ומעבר לשיעור הבא רק אחרי הצלחה של 80 אחוז לפחות. בכל שיעור ארבעה חלקים: המבוגר מראה ואומר, קוראים יחד, הילד מקשיב ובוחר, והילד קורא לבד.</p>
    <h3>איך לתרגל</h3>
    <ul>
     <li>10 עד 15 דקות ביום עדיפות על שעה אחת בשבוע.</li>
