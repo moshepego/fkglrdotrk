@@ -425,6 +425,26 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px;background:va
 /* toast */
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 20px;border-radius:16px;font-weight:700;z-index:50;width:max-content;max-width:min(520px,calc(100% - 32px));text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
+/* language, guide */
+.lopt{gap:4px;align-content:center}
+.lopt small{font-family:var(--read-font);font-size:1.05rem;line-height:1.3;color:var(--ink)}
+.lopts{max-width:560px;margin-inline:auto;width:100%}
+.lgrid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:460px;margin-inline:auto;width:100%}
+.lgrid6 .opt{position:relative}
+.lgrid6.cards .opt:disabled{opacity:.3}
+.ord{position:absolute;top:6px;inset-inline-start:8px;font:700 1rem var(--f-ui);background:var(--ok);color:#fff;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center}
+.sslots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sslot{font:inherit;width:88px;height:88px;border:2px dashed var(--line);border-radius:18px;display:grid;place-items:center;font-size:48px;background:var(--surface);cursor:pointer;position:relative;color:var(--ink)}
+.sslot.filled{border-style:solid;border-color:var(--accent)}
+.sslot.rights{border-color:var(--ok);background:var(--ok-soft)}
+.sslot.wrongs{border-color:var(--bad);background:var(--bad-soft)}
+.sslot .sn{position:absolute;top:4px;inset-inline-start:8px;font:700 .85rem var(--f-ui);color:var(--muted)}
+.seqtxt{display:grid;gap:6px;font-family:var(--read-font);font-size:1.3rem;padding-inline-start:26px;margin:0}
+.checks{display:grid;gap:10px}
+.checks label{display:flex;gap:10px;align-items:flex-start;line-height:1.5;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+.prose.wide{max-width:none}
+.opt.hl{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 </style>
 
 <div dir="rtl" lang="he" id="app" class="shell">
@@ -447,6 +467,7 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px;background:va
       <span class="nsec">שלבי הלימוד</span>
       <a class="nl" data-v="teach" href="#teach"><span class="ni" aria-hidden="true">אַ</span>לימוד קריאה<span class="nn">★</span></a>
       <a class="nl" data-v="sounds" href="#sounds"><span class="ni" aria-hidden="true">צְ</span>צלילים<span class="nn">1</span></a>
+      <a class="nl" data-v="language" href="#language"><span class="ni" aria-hidden="true">שָׂ</span>שפה והבנה<span class="nn">+</span></a>
       <a class="nl" data-v="letters" href="#letters"><span class="ni" aria-hidden="true">אָ</span>אותיות<span class="nn">2</span></a>
       <a class="nl" data-v="syllables" href="#syllables"><span class="ni" aria-hidden="true">בָּ</span>צירופים<span class="nn">3</span></a>
       <a class="nl" data-v="words" href="#words"><span class="ni" aria-hidden="true">מִ</span>מילים<span class="nn">4</span></a>
@@ -458,6 +479,7 @@ select{border:1px solid var(--line);border-radius:10px;padding:8px;background:va
       <span class="nsec">למבוגר</span>
       <a class="nl" data-v="progress" href="#progress"><span class="ni" data-i="chart"></span>התקדמות</a>
       <a class="nl" data-v="students" href="#students"><span class="ni" data-i="users"></span>תלמידים</a>
+      <a class="nl" data-v="guide" href="#guide"><span class="ni" data-i="info"></span>מדריך להורים</a>
       <a class="nl" data-v="about" href="#about"><span class="ni" data-i="book"></span>על השיטה</a>
     </nav>
     <div class="side-foot" id="syncInfo" role="status"></div>
@@ -489,7 +511,7 @@ const RETRY=['כמעט! נסו שוב','לאט ובזהירות, נסו שוב',
    sees the same students on every device and nobody else sees them. Elsewhere it is kept
    on this device. */
 const DEFAULTS={stars:0,days:{},box:{},stats:{},flu:{},rap:{},sprint:0,custom:'',goal:15,
-  settings:{font:'noto',size:34,ls:4,ws:35,lh:20,tint:'cream',syl:true,rate:0.85,measure:'medium'}};
+  settings:{font:'noto',size:34,ls:4,ws:35,lh:20,tint:'cream',syl:true,rate:0.85,measure:'medium',art:false}};
 const LKEY='kk-v2';
 const AVATARS=['🦁','🐢','🦊','🐻','🐘','🦉','🐝','🐬','🦒','🐧','🐿️','🦋','🐳','🐞','🦜','🐼'];
 const GRADES=['','גן','א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ז׳ ומעלה'];
@@ -664,6 +686,13 @@ const CONFUSE={'ב':'כפ','כ':'בנ','פ':'בכ','ד':'רך','ר':'דך','ך':
  'ס':'םט','ם':'סט','ג':'נ','נ':'גכ','ט':'מס','מ':'טש','ע':'צש','צ':'עץ','ץ':'צע','י':'ו','ש':'עמ','ק':'ה','א':'ת','ל':'ך','ף':'ך'};
 /* letters that sound alike at the start of a word — never offered together */
 const SAMESOUND=[['א','ע','ה'],['כ','ק','ח'],['ת','ט'],['ו','ב'],['ס','ש']];
+/* rhyming groups: words in one group end with the same sound */
+const RHYMES=[
+ [['שָׁעוֹן','⏰'],['בָּלוֹן','🎈'],['חַלּוֹן','🪟'],['לִימוֹן','🍋'],['עִפָּרוֹן','✏️']],
+ [['מָטוֹס','✈️'],['כּוֹס','🥤']],[['סוּס','🐴'],['אוֹטוֹבּוּס','🚌']],[['בַּיִת','🏠'],['זַיִת','🫒']],
+ [['קוֹף','🐒'],['עוֹף','🐔']],[['דְּבוֹרָה','🐝'],['מְנוֹרָה','💡']],[['כּוֹכָב','⭐'],['צָב','🐢'],['זָהָב','🪙']],
+ [['שִׁיר','🎵'],['קִיר','🧱']],[['תּוּת','🍓'],['חוּט','🧵']],[['עַכְבָּר','🐭'],['הַר','⛰️']]
+];
 const PASSAGES=[
  {id:'p1',title:'חיות במקומן',lvl:1,text:'דָּג בַּיָּם. סוּס בַּשָּׂדֶה. דֹּב בַּיַּעַר. הַדָּג שָׂט. הַסּוּס רָץ. הַדֹּב יָשֵׁן.'},
  {id:'p2',title:'החתול של דוד',lvl:2,text:'לְדָוִד יֵשׁ חָתוּל קָטָן. הֶחָתוּל אוֹהֵב חָלָב. כָּל בֹּקֶר דָּוִד שָׂם לוֹ חָלָב בִּקְעָרָה. הֶחָתוּל שׁוֹתֶה וּמְגַרְגֵּר.'},
@@ -835,7 +864,12 @@ const skelW=s=>{const n=normW(s);return n.slice(0,1)+n.slice(1).replace(/[וי]/
 const NAME_HEARD=new Set(['אדני','אדוני','השם','ה','יהוה'].map(w=>normW(w)));
 const nameW=(exp,heard)=>{const a=normW(exp),k=a.indexOf('יהוה');if(k<0||k>2||k+4!==a.length)return false;const pre=a.slice(0,k),h=normW(heard);return h.startsWith(pre)&&NAME_HEARD.has(h.slice(pre.length))};
 /* an abbreviation (בכ״ה, וכו׳) can be read aloud in more than one way, so any reading of it counts */
-const sameW=(exp,heard)=>{if(/[׳״]/.test(exp))return !!normW(heard);const a=normW(exp),b=normW(heard);return !!a&&!!b&&(a===b||skelW(exp)===skelW(heard)||nameW(exp,heard))};
+/* with "difficulty in pronunciation" on: one common sound swap (ל for ר, ס for ש, ת for כ...) still counts as the word,
+   as reading tests do not count a speech-sound error as a reading error */
+const ARTP=new Set([['ר','ל'],['ר','י'],['ר','ו'],['ש','ס'],['ש','צ'],['ס','צ'],['ז','ס'],['ז','צ'],['כ','ת'],['ק','ת'],['כ','ק'],['ג','ד'],['ח','כ'],['ח','ק']].flatMap(([a,b])=>[a+b,b+a]));
+const artW=(a,b)=>{if(a.length<3||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){if(!ARTP.has(a[i]+b[i]))return false;d++}return d===1};
+const sameW=(exp,heard)=>{if(/[׳״]/.test(exp))return !!normW(heard);const a=normW(exp),b=normW(heard);if(!a||!b)return false;
+  return a===b||skelW(exp)===skelW(heard)||nameW(exp,heard)||(!!(S&&S.settings.art)&&(artW(a,b)||artW(skelW(exp),skelW(heard))))};
 const heardTokens=s=>String(s).split(/\s+/).filter(t=>normW(t));
 /* word-level alignment: for each expected word -> 'ok' | 'sub' (read differently) | 'skip' (not heard) */
 function alignWords(exp,heard){
@@ -914,6 +948,8 @@ function openSettings(){
     <div class="field"><span class="label">רוחב שורה בקטעי קריאה</span><div class="chips" id="measChips">${Object.entries(MEASURES).map(([k,v])=>`<button type="button" class="chip" data-m="${k}" aria-pressed="${st.measure===k}">${v[0]}</button>`).join('')}</div>
       <span class="small muted">שורות קצרות, עם מעט מילים בכל שורה, עזרו לקוראים מתקשים לקרוא מהר יותר.</span></div>
     <label class="switch"><input type="checkbox" id="sSyl" ${st.syl?'checked':''}> צביעת הברות בשני צבעים</label>
+    <div class="field"><label class="switch"><input type="checkbox" id="sArt" ${st.art?'checked':''}> התחשבות בקשיי הגייה</label>
+      <span class="small muted">להקשבה האוטומטית: מילה שנאמרה עם החלפת צליל נפוצה (ל במקום ר, ס במקום ש, ת במקום כ) נחשבת נכונה. מתאים לילד שמתקשה בהגייה, כדי שהציון ימדוד קריאה ולא דיבור.</span></div>
     <div class="field"><label for="sRate">מהירות ההקראה: <span id="vRate">${st.rate}</span></label><input id="sRate" type="range" min="0.5" max="1.2" step="0.05" value="${st.rate}">
       <div class="row"><button class="btn" type="button" id="testVoice">בדיקת קול</button><span class="small muted" id="voiceInfo"></span></div></div>
     <p class="note">ריווח רחב בין אותיות עזר לחלק מהקוראים המתקשים במחקרים, אבל לא לכולם. כדאי לנסות כמה אפשרויות ולבדוק מה מתאים לילד. את צבע הדף והגופן בוחרים לפי מה שנוח לו.</p>
@@ -930,6 +966,7 @@ function openSettings(){
   const bind=(id,key,vid,fmt)=>{$(id).oninput=e=>{st[key]=Number(e.target.value);$(vid).textContent=fmt?fmt(st[key]):st[key];upd()}};
   bind('#sSize','size','#vSize');bind('#sLs','ls','#vLs');bind('#sWs','ws','#vWs');bind('#sLh','lh','#vLh',v=>(v/10).toFixed(1));bind('#sRate','rate','#vRate');
   $('#sSyl').onchange=e=>{st.syl=e.target.checked;upd()};
+  $('#sArt').onchange=e=>{st.art=e.target.checked;upd()};
   $('#testVoice').onclick=()=>speak('שָׁלוֹם, בּוֹאוּ נִקְרָא יַחַד');
   function upd(){applySettings();save()}
   $('#closeSet').focus();
@@ -942,7 +979,7 @@ function every(fn,ms){const id=setInterval(fn,ms);timers.add(id);return id}
 function later(fn,ms){const id=setTimeout(fn,ms);timers.add(id);return id}
 function stopAll(){timers.forEach(id=>{clearInterval(id);clearTimeout(id)});timers.clear();try{speechSynthesis.cancel()}catch(e){};document.onkeydown=null;
   try{if(VOICE.api&&VOICE.api.active())VOICE.api.stop().catch(()=>{})}catch(e){}}
-const VIEWS={home:viewHome,teach:viewTeach,sounds:viewSounds,letters:viewLetters,syllables:viewSyll,words:viewWords,spelling:viewSpell,fluency:viewFluency,roots:viewRoots,grammar:viewGrammar,aramaic:viewAramaic,progress:viewProgress,students:viewStudents,about:viewAbout};
+const VIEWS={home:viewHome,teach:viewTeach,sounds:viewSounds,letters:viewLetters,syllables:viewSyll,words:viewWords,spelling:viewSpell,fluency:viewFluency,roots:viewRoots,language:viewLanguage,guide:viewGuide,grammar:viewGrammar,aramaic:viewAramaic,progress:viewProgress,students:viewStudents,about:viewAbout};
 let routed=false;
 function route(){
   const h=(location.hash||'').slice(1);const v=VIEWS[h]?h:'home';
@@ -966,6 +1003,7 @@ const ICON={
   home:svgI('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),
   chart:svgI('<path d="M5 20V10M12 20V4M19 20v-7"/>'),
   users:svgI('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.4M18 14.8c1.7.7 2.7 2.4 3 5.2"/>'),
+  info:svgI('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'),
   book:svgI('<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>'),
   plus:svgI('<path d="M12 5v14M5 12h14"/>')
 };
@@ -998,7 +1036,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#whoMenu').hidd
 /* ---------- stages, rings, recommendation ---------- */
 const STAGES=[
   {v:'teach',n:0,t:'לימוד קריאה',d:'מתחילים מכאן: שיעורים מסודרים, אות אחרי אות ותנועה אחרי תנועה, עד שקוראים מילים ומשפטים.',k:['teach'],g:'אַ'},
-  {v:'sounds',n:1,t:'צלילים',d:'לשמוע את הצלילים ואת ההברות שבמילה, עוד לפני האותיות.',k:['first','count','blend'],g:'צְ'},
+  {v:'sounds',n:1,t:'צלילים',d:'לשמוע את הצלילים, ההברות והחרוזים שבמילה, עוד לפני האותיות.',k:['first','count','blend','rhyme'],g:'צְ'},
+  {v:'language',n:0,tag:'לצד הקריאה',t:'שפה והבנה',d:'להקשיב ולהבין: סיפור ושאלות, הוראות, קבוצות מילים וסיפור לפי הסדר. בלי לקרוא.',k:['lstory','ldir','lcat','lseq'],g:'שָׂ'},
   {v:'letters',n:2,t:'אותיות',d:'להכיר את האותיות ולהבחין בין אותיות דומות: ב–כ, ד–ר, ה–ח–ת.',k:['find'],g:'אָ'},
   {v:'syllables',n:3,t:'צירופים',d:'אות ותנועה: בָּ, בִּי, בּוּ. לקרוא בדיוק, ואחר כך גם מהר.',k:['syll'],g:'בָּ'},
   {v:'words',n:4,t:'מילים',d:'לקרוא מילים בהברות צבעוניות, גם בקול, ולבחור את התמונה.',k:['words','voice'],g:'מִ'},
@@ -1022,7 +1061,7 @@ function recommend(){
   const k=curKid(),d=(S.teach&&S.teach.done)||{},nd=TLESSONS.filter(x=>d[x.id]>=80).length;
   if(nd<TLESSONS.length&&(nd>0||['גן','א׳'].includes(k&&k.grade)))return{st:STAGES[0],why:nd?`הושלמו ${nd} מתוך ${TLESSONS.length} שיעורים. ממשיכים לשיעור הבא.`:'מתחילים ללמוד לקרוא: השיעור הראשון.'};
   for(const st of STAGES){
-    if(['teach','roots','grammar','aramaic'].includes(st.v))continue;
+    if(['teach','language','roots','grammar','aramaic'].includes(st.v))continue;
     if(st.v==='fluency'){const n=fluReads();if(n<3)return{st,why:n?'עוד כמה קריאות של קטע, עד שהוא נקרא בשטף.':'עוד לא קראנו קטע שלם. זה הזמן לנסות.'};continue}
     const s=stageStat(st);
     if(s.t<12)return{st,why:s.t?'עוד קצת תרגול בשלב הזה, ואז ממשיכים.':'עוד לא התחלנו את השלב הזה.'};
@@ -1053,10 +1092,10 @@ function viewHome(m){
       if(s.v==='teach'){const dn=TLESSONS.filter(t=>((S.teach&&S.teach.done)||{})[t.id]>=80).length;return `<a class="stage" href="#teach"><div class="stage-top"><span class="stile" aria-hidden="true">${s.g}</span><span class="snum">מתחילים כאן</span></div><h3>${s.t}</h3><p>${s.d}</p><div class="stage-foot">${ring(100*dn/TLESSONS.length,34,4,dn===TLESSONS.length?'done':'')}<span>${dn?`${dn} מתוך ${TLESSONS.length} שיעורים`:'עוד לא התחלנו'}</span></div></a>`}
       const pct=isF?Math.min(100,reads/3*100):(x.acc||0);
       const meta=isF?(reads?`${reads} קריאות · שיא ${best} מילים לדקה`:'עוד לא התחלנו'):(x.t?`דיוק ${x.acc}% · ${x.t} תרגולים`:'עוד לא התחלנו');
-      return `<a class="stage" href="#${s.v}"><div class="stage-top"><span class="stile" aria-hidden="true">${s.g}</span><span class="snum">${s.n?`שלב ${s.n}`:'מתחילים כאן'}</span></div>
+      return `<a class="stage" href="#${s.v}"><div class="stage-top"><span class="stile" aria-hidden="true">${s.g}</span><span class="snum">${s.tag||(s.n?`שלב ${s.n}`:'מתחילים כאן')}</span></div>
         <h3>${s.t}</h3><p>${s.d}</p>
         <div class="stage-foot">${ring(pct,34,4,(!isF&&x.acc>=90)||(isF&&reads>=3)?'done':'')}<span>${meta}</span></div></a>`}).join('')}</div>
-    <div class="tip"><h3>למבוגר שמלווה</h3><p>הילד קורא בקול, ואתם מסמנים אם הקריאה נכונה, או שהתוכנה מקשיבה ומסמנת בעצמה. מה שנקרא בטעות חוזר יותר פעמים. עוברים לשלב הבא כשהדיוק עובר 90 אחוז. כדאי לשבח על המאמץ, ולעצור לפני שהילד מתעייף.</p></div>`;
+    <div class="tip"><h3>למבוגר שמלווה</h3><p>הילד קורא בקול, ואתם מסמנים אם הקריאה נכונה, או שהתוכנה מקשיבה ומסמנת בעצמה. מה שנקרא בטעות חוזר יותר פעמים. עוברים לשלב הבא כשהדיוק עובר 90 אחוז. כדאי לשבח על המאמץ, ולעצור לפני שהילד מתעייף. ילד שמתקשה להבין או להתבטא בעל פה ייעזר גם בשלב "שפה והבנה", ובמדריך להורים יש סימנים שכדאי לשים לב אליהם. <a href="#guide">למדריך</a></p></div>`;
   $('#helloName').textContent=k.name+'!';
 }
 
@@ -1082,7 +1121,7 @@ function viewStudents(m){
       <div class="row" style="margin-bottom:16px"><button class="btn primary" id="addS" type="button">${ICON.plus} הוספת תלמיד</button></div>
       <div id="formHost">${editing?form(editing==='new'?null:STORE.kids[editing]):''}</div>
       <div class="sgrid">${STORE.order.map(id=>{const k=STORE.kids[id],s=k.st;
-        const bars=STAGES.filter(x=>x.v!=='fluency').slice(0,5).map(x=>{const v=stageStat(x,s);return `<div class="mb"><span>${x.t}</span><span class="track"><i style="width:${v.acc||0}%${v.acc>=90?';background:var(--ok)':''}"></i></span><span class="v">${v.t?v.acc+'%':'—'}</span></div>`}).join('');
+        const bars=STAGES.filter(x=>x.v!=='fluency'&&x.v!=='language').slice(0,5).map(x=>{const v=stageStat(x,s);return `<div class="mb"><span>${x.t}</span><span class="track"><i style="width:${v.acc||0}%${v.acc>=90?';background:var(--ok)':''}"></i></span><span class="v">${v.t?v.acc+'%':'—'}</span></div>`}).join('');
         return `<article class="scard${id===STORE.cur?' cur':''}">
           <div class="shead"><span class="ava lg" aria-hidden="true">${escH(k.ava)}</span><div class="sname"><h3 data-name="${id}"></h3><span class="muted small">${k.grade?(k.grade==='גן'?'גן':'כיתה '+escH(k.grade))+' · ':''}${lastDay(s)}</span></div>${id===STORE.cur?'<span class="badge">מתרגל עכשיו</span>':''}</div>
           <div class="sstats"><div><b>${s.stars}</b><span>כוכבים</span></div><div><b>${streakOf(s)}</b><span>ימים ברצף</span></div><div><b>${fluBest(s)||'—'}</b><span>מילים לדקה</span></div></div>
@@ -1476,14 +1515,42 @@ function viewTeach(m){
 /* ---------- 1. sounds (phonological awareness) ---------- */
 function viewSounds(m){
   m.innerHTML=`<header class="vh"><h2>צלילים</h2><p>תרגול שמיעה: הילד מקשיב למילה ולא רואה אותה כתובה. אם במכשיר אין קול עברי, המבוגר מקריא את המילה.</p></header>
-   <div class="seg" id="seg"><button type="button" data-m="first">צליל פותח</button><button type="button" data-m="count">כמה הברות?</button><button type="button" data-m="blend">חיבור הברות</button></div>
+   <div class="seg" id="seg"><button type="button" data-m="first">צליל פותח</button><button type="button" data-m="count">כמה הברות?</button><button type="button" data-m="blend">חיבור הברות</button><button type="button" data-m="rhyme">חרוזים</button></div>
    <section class="desk stack" id="stage"></section>`;
   const seg=$('#seg'),stage=$('#stage');let mode='first',last=null;
   seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;setSeg(seg,mode);round()};
   setSeg(seg,mode);round();
 
   function adult(w){return `<details class="adult"><summary>למבוגר: הצגת המילה</summary><span class="read">${sylHTML(w)}</span></details>`}
+  var rhTok=0;
+  function rhyme(){
+    stopAll();
+    const keys=RHYMES.flatMap((g,gi)=>g.map(w=>'rh:'+gi+'|'+w[0]));
+    const k=choose(keys,last).slice(3);last='rh:'+k;
+    const gi=Number(k.split('|')[0]),T=RHYMES[gi].find(w=>w[0]===k.split('|')[1]);
+    const ans=pick(RHYMES[gi].filter(w=>w!==T)),opts=shuffle([ans,...shuffle(RHYMES.filter((_,j)=>j!==gi)).slice(0,2).map(g=>pick(g))]);
+    let tries=0;
+    stage.innerHTML=`<div class="center pic" aria-hidden="true">${T[1]}</div>
+      <div class="row" style="justify-content:center"><button class="btn primary lg" id="say" type="button">שמיעת המילים</button></div>
+      <p class="center">איזו מילה מתחרזת עם המילה שבתמונה, כלומר נשמעת כמוה בסוף?</p>
+      <div class="opts" style="max-width:420px;margin-inline:auto;width:100%">${opts.map(o=>`<button type="button" class="opt emo" data-a="${o[0]}" aria-label="${o[0]}">${o[1]}</button>`).join('')}</div>
+      <p class="feedback center" id="fb"></p>
+      <details class="adult"><summary>למבוגר: הצגת המילים</summary><span class="read" style="letter-spacing:0">${T[0]} – ${opts.map(o=>o[0]).join(' · ')}</span></details>`;
+    const btns=$$('.opt',stage);
+    const say=async()=>{const me=++rhTok;try{speechSynthesis.cancel()}catch(e){}
+      await speak(T[0],{queue:true});await sleep(500);
+      for(const b of btns){if(me!==rhTok||!document.body.contains(b))return;btns.forEach(x=>x.classList.remove('hl'));b.classList.add('hl');await speak(b.dataset.a,{queue:true});await sleep(350)}
+      btns.forEach(x=>x.classList.remove('hl'))};
+    $('#say').onclick=say;say();
+    btns.forEach(b=>b.onclick=()=>{tries++;const fb=$('#fb');rhTok++;btns.forEach(x=>x.classList.remove('hl'));
+      if(b.dataset.a===ans[0]){b.classList.add('right');btns.forEach(x=>x.disabled=true);
+        stat('rhyme',tries===1);grade('rh:'+k,tries===1);award(tries===1?2:1);
+        fb.className='feedback center ok';fb.innerHTML=`${pick(PRAISE)} <span class="read" style="font-size:1.4em;letter-spacing:0">${T[0]} – ${ans[0]}</span>`;
+        speak(T[0]+', '+ans[0]);nextBtn(fb,'הבא',round)}
+      else{b.classList.add('wrong','shake');b.disabled=true;fb.className='feedback center bad';fb.textContent=pick(RETRY)}});
+  }
   function round(){
+    if(mode==='rhyme'){rhyme();return}
     const keys=WORDS.map(w=>w[0]);
     const word=choose(keys.map(k=>mode+':'+k),last?mode+':'+last:null).split(':')[1];last=word;
     const emo=WORDS.find(w=>w[0]===word)[1], syl=syllables(word);
@@ -2011,7 +2078,7 @@ function ranCell(k,it){return k==='c'?`<span class="rc" style="background:${it[1
 /* ---------- progress ---------- */
 function viewProgress(m){
   const daysN=Object.keys(S.days).length;
-  const rows=[['teach','שיעורי קריאה'],['first','צליל פותח'],['count','ספירת הברות'],['blend','חיבור הברות'],['find','מציאת אותיות'],['syll','צירופים'],['words','קריאת מילים'],['spell','כתיבת מילים'],['voice','מילים בקול (הקשבה)'],['vread','קטעים בציון 95 ומעלה (הקשבה)'],['compr','שאלות הבנה'],['gram','דקדוק'],['aram','מילים בארמית'],['aramr','כללי הארמית'],['roots','שורשים']];
+  const rows=[['teach','שיעורי קריאה'],['first','צליל פותח'],['count','ספירת הברות'],['blend','חיבור הברות'],['rhyme','חרוזים'],['lstory','הבנת הנשמע'],['ldir','ביצוע הוראות'],['lcat','קבוצות מילים'],['lseq','סדר וסיפור'],['find','מציאת אותיות'],['syll','צירופים'],['words','קריאת מילים'],['spell','כתיבת מילים'],['voice','מילים בקול (הקשבה)'],['vread','קטעים בציון 95 ומעלה (הקשבה)'],['compr','שאלות הבנה'],['gram','דקדוק'],['aram','מילים בארמית'],['aramr','כללי הארמית'],['roots','שורשים']];
   const barsHTML=rs=>`<div class="bars">${rs.map(([k,n])=>{const s=S.stats[k];const p=s&&s.t?Math.round(100*s.c/s.t):0;
       return `<div class="barrow"><span>${n}</span><span class="track"><i style="width:${p}%;${p>=90?'background:var(--ok)':''}"></i></span><span class="v">${s&&s.t?p+'% · '+s.t:'—'}</span></div>`}).join('')}</div>`;
   const vrows=VGROUPS.map(v=>['v:'+v.id,`<span class="read" style="font-size:1.3rem;letter-spacing:0;word-spacing:normal">${v.name}</span>`]);
@@ -2646,6 +2713,253 @@ function viewAramaic(m){
   }
 }
 
+/* ---------- language: listening comprehension, directions, word groups, story order ----------
+   Understanding a text needs two things: reading the words, and understanding the language
+   (the Simple View of Reading, Gough & Tunmer 1986). The other stages train the first; this one
+   trains the second, by ear, with no reading needed. It suits young children, and children whose
+   difficulty is in understanding or expressing language, which is common and raises the risk of
+   reading difficulties (Norbury et al. 2016; Catts et al. 2002). */
+const LSTORIES=[
+ {id:'a',title:'מֹשֶׁה וְהַכֶּלֶב',t:'מֹשֶׁה הָלַךְ לַגַּן. בַּגַּן הוּא רָאָה כֶּלֶב קָטָן. הַכֶּלֶב הָיָה רָעֵב. מֹשֶׁה נָתַן לוֹ חֲתִיכַת לֶחֶם, וְהַכֶּלֶב כִּשְׁכֵּשׁ בִּזְנָבוֹ.',
+  q:[['מִי הָלַךְ לַגַּן?',[['👦','מֹשֶׁה'],['🐕','הַכֶּלֶב'],['👴','סָבָא']]],
+     ['אֶת מִי מֹשֶׁה רָאָה בַּגַּן?',[['🐕','כֶּלֶב'],['🐈','חָתוּל'],['🐦','צִפּוֹר']]],
+     ['מָה מֹשֶׁה נָתַן לַכֶּלֶב?',[['🍞','לֶחֶם'],['🥛','חָלָב'],['🍎','תַּפּוּחַ']]],
+     ['לָמָּה מֹשֶׁה נָתַן לַכֶּלֶב לֶחֶם?',[['🍽️','הַכֶּלֶב הָיָה רָעֵב'],['😴','הַכֶּלֶב הָיָה עָיֵף'],['🌧️','יָרַד גֶּשֶׁם']]]]},
+ {id:'b',title:'הַבֹּקֶר שֶׁל יוֹסֵף',t:'יוֹסֵף קָם בַּבֹּקֶר. קֹדֶם הוּא נָטַל יָדַיִם וְהִתְלַבֵּשׁ. אַחַר כָּךְ הוּא אָכַל בַּנָּנָה, לָקַח אֶת הַתִּיק וְהָלַךְ לַחֵדֶר.',
+  q:[['מָתַי יוֹסֵף קָם?',[['🌅','בַּבֹּקֶר'],['🌙','בַּלַּיְלָה'],['🌇','בָּעֶרֶב']]],
+     ['מָה יוֹסֵף אָכַל?',[['🍌','בַּנָּנָה'],['🍎','תַּפּוּחַ'],['🍞','לֶחֶם']]],
+     ['מָה יוֹסֵף לָקַח?',[['🎒','תִּיק'],['☂️','מִטְרִיָּה'],['⚽','כַּדּוּר']]],
+     ['מָה יוֹסֵף עָשָׂה קֹדֶם?',[['👕','הִתְלַבֵּשׁ'],['🍌','אָכַל'],['🏫','הָלַךְ לַחֵדֶר']]]]},
+ {id:'c',title:'הַצִּפּוֹר הָרְטֻבָּה',t:'יָרַד גֶּשֶׁם חָזָק. דָּוִד לָקַח מִטְרִיָּה וְיָצָא מֵהַבַּיִת. עַל הָעֵץ הוּא רָאָה צִפּוֹר רְטֻבָּה. הַצִּפּוֹר חִכְּתָה שֶׁהַשֶּׁמֶשׁ תֵּצֵא.',
+  q:[['מָה הָיָה בַּחוּץ?',[['🌧️','גֶּשֶׁם'],['☀️','שֶׁמֶשׁ'],['❄️','שֶׁלֶג']]],
+     ['מָה דָּוִד לָקַח?',[['☂️','מִטְרִיָּה'],['🎒','תִּיק'],['🧤','כְּפָפוֹת']]],
+     ['אֵיפֹה הָיְתָה הַצִּפּוֹר?',[['🌳','עַל הָעֵץ'],['🏠','עַל הַגַּג'],['🪑','עַל הַכִּסֵּא']]],
+     ['לָמָּה הַצִּפּוֹר הָיְתָה רְטֻבָּה?',[['🌧️','בִּגְלַל הַגֶּשֶׁם'],['🌊','הִיא שָׂחְתָה בַּיָּם'],['🥛','הִיא שָׁתְתָה']]],
+     ['לְמָה הַצִּפּוֹר חִכְּתָה?',[['☀️','שֶׁהַשֶּׁמֶשׁ תֵּצֵא'],['🌙','שֶׁיָּבוֹא הַלַּיְלָה'],['🐦','לְצִפּוֹר אַחֶרֶת']]]]},
+ {id:'d',title:'עֶרֶב שַׁבָּת',t:'בְּיוֹם שִׁשִּׁי אַבָּא קָנָה חַלּוֹת וְיַיִן. הַיְּלָדִים עָזְרוּ לְסַדֵּר אֶת הַשֻּׁלְחָן. בָּעֶרֶב אַבָּא חָזַר מִבֵּית הַכְּנֶסֶת, וְכֻלָּם שָׁרוּ שָׁלוֹם עֲלֵיכֶם.',
+  q:[['מָה אַבָּא קָנָה?',[['🍞','חַלּוֹת וְיַיִן'],['🍎','תַּפּוּחִים'],['🥛','חָלָב']]],
+     ['אֵיךְ עָזְרוּ הַיְּלָדִים?',[['🍽️','סִדְּרוּ אֶת הַשֻּׁלְחָן'],['🛏️','הָלְכוּ לִישֹׁן'],['⚽','שִׂחֲקוּ בַּחוּץ']]],
+     ['מֵאֵיפֹה אַבָּא חָזַר?',[['🕍','מִבֵּית הַכְּנֶסֶת'],['🛒','מֵהַחֲנוּת'],['🏫','מֵהַחֵדֶר']]],
+     ['מָה עָשׂוּ כֻּלָּם בַּסּוֹף?',[['🎶','שָׁרוּ'],['😴','יָשְׁנוּ'],['🚗','נָסְעוּ']]]]},
+ {id:'e',title:'הַכַּדּוּר הָאָדֹם',t:'לְשִׁמְעוֹן הָיָה כַּדּוּר אָדֹם. הוּא זָרַק אֶת הַכַּדּוּר גָּבוֹהַּ, וְהַכַּדּוּר נָפַל לְתוֹךְ הַשִּׂיחַ. שִׁמְעוֹן חִפֵּשׂ וְחִפֵּשׂ, וּבַסּוֹף מָצָא אוֹתוֹ לְיַד חָתוּל יָשֵׁן.',
+  q:[['אֵיזֶה צֶבַע הָיָה הַכַּדּוּר?',[['🔴','אָדֹם'],['🔵','כָּחֹל'],['🟢','יָרֹק']]],
+     ['לְאָן נָפַל הַכַּדּוּר?',[['🌿','לְתוֹךְ הַשִּׂיחַ'],['🌊','לַיָּם'],['🏠','לַבַּיִת']]],
+     ['לְיַד מִי מָצָא שִׁמְעוֹן אֶת הַכַּדּוּר?',[['🐈','חָתוּל'],['🐕','כֶּלֶב'],['🐦','צִפּוֹר']]],
+     ['אֵיךְ הִרְגִּישׁ שִׁמְעוֹן כְּשֶׁמָּצָא אֶת הַכַּדּוּר?',[['😊','שָׂמֵחַ'],['😢','עָצוּב'],['😠','כּוֹעֵס']]]]},
+ {id:'f',title:'מִן הַשָּׂדֶה אֶל הַלֶּחֶם',t:'הַחַקְלַאי זָרַע זְרָעִים בַּשָּׂדֶה. יָרַד גֶּשֶׁם, וְהַזְּרָעִים צָמְחוּ. בַּקַּיִץ הַחִטָּה גָּדְלָה וְהִצְהִיבָה. הַחַקְלַאי קָצַר אֶת הַחִטָּה, טָחֲנוּ אוֹתָהּ לְקֶמַח, וּמִן הַקֶּמַח אָפוּ לֶחֶם.',
+  q:[['מָה עָשָׂה הַחַקְלַאי קֹדֶם?',[['🌱','זָרַע זְרָעִים'],['🌾','קָצַר חִטָּה'],['🍞','אָפָה לֶחֶם']]],
+     ['מָה עָזַר לַזְּרָעִים לִצְמֹחַ?',[['🌧️','הַגֶּשֶׁם'],['🌬️','הָרוּחַ'],['🌙','הַיָּרֵחַ']]],
+     ['מָתַי גָּדְלָה הַחִטָּה?',[['☀️','בַּקַּיִץ'],['❄️','בַּחֹרֶף']]],
+     ['מָה עָשׂוּ מִן הַקֶּמַח?',[['🍞','לֶחֶם'],['🧀','גְּבִינָה'],['🍎','תַּפּוּחַ']]]]}
+];
+/* things to touch, with the word as it is said after "גְּעוּ" */
+const LDIR=[['🐕','בַּכֶּלֶב'],['🐈','בֶּחָתוּל'],['🐟','בַּדָּג'],['🍎','בַּתַּפּוּחַ'],['⭐','בַּכּוֹכָב'],['🎈','בַּבָּלוֹן'],['🚗','בַּמְּכוֹנִית'],
+ ['🌳','בָּעֵץ'],['🏠','בַּבַּיִת'],['🐢','בַּצָּב'],['🍌','בַּבַּנָּנָה'],['📖','בַּסֵּפֶר'],['🔑','בַּמַּפְתֵּחַ'],['🌙','בַּיָּרֵחַ'],['☀️','בַּשֶּׁמֶשׁ'],
+ ['🐘','בַּפִּיל'],['🦋','בַּפַּרְפַּר'],['🥛','בֶּחָלָב'],['🚌','בָּאוֹטוֹבּוּס'],['🐻','בַּדֹּב']];
+const LCATS=[
+ {n:'חַיּוֹת',q:'מִי מֵאֵלֶּה הוּא חַיָּה?',i:[['🐕','כֶּלֶב'],['🐈','חָתוּל'],['🐘','פִּיל'],['🦁','אַרְיֵה'],['🐒','קוֹף'],['🐢','צָב'],['🐻','דֹּב'],['🐪','גָּמָל']]},
+ {n:'פֵּרוֹת',q:'מָה מֵאֵלֶּה הוּא פְּרִי?',i:[['🍎','תַּפּוּחַ'],['🍌','בַּנָּנָה'],['🍇','עֲנָבִים'],['🍓','תּוּת'],['🍐','אַגָּס'],['🍊','תַּפּוּז'],['🍒','דֻּבְדְּבָנִים'],['🍉','אֲבַטִּיחַ']]},
+ {n:'יְרָקוֹת',q:'מָה מֵאֵלֶּה הוּא יָרָק?',i:[['🥕','גֶּזֶר'],['🥒','מְלָפְפוֹן'],['🌽','תִּירָס'],['🥔','תַּפּוּחַ אֲדָמָה'],['🧅','בָּצָל'],['🫑','פִּלְפֵּל']]},
+ {n:'כְּלֵי רֶכֶב',q:'מָה מֵאֵלֶּה הוּא כְּלִי רֶכֶב?',i:[['🚗','מְכוֹנִית'],['🚌','אוֹטוֹבּוּס'],['✈️','מָטוֹס'],['🚂','רַכֶּבֶת'],['⛵','סִירָה'],['🚲','אוֹפַנַּיִם'],['🚚','מַשָּׂאִית']]},
+ {n:'בְּגָדִים',q:'מָה מֵאֵלֶּה הוּא בֶּגֶד?',i:[['👕','חֻלְצָה'],['👖','מִכְנָסַיִם'],['🧦','גַּרְבַּיִם'],['🧥','מְעִיל'],['👞','נַעֲלַיִם'],['🎩','כּוֹבַע'],['🧤','כְּפָפוֹת']]},
+ {n:'כְּלֵי אֹכֶל',q:'מָה מֵאֵלֶּה הוּא כְּלִי אֹכֶל?',i:[['🥄','כַּף'],['🍴','מַזְלֵג'],['🍽️','צַלַּחַת'],['🥣','קְעָרָה'],['🫖','קֻמְקוּם'],['🥤','כּוֹס']]}
+];
+const LSEQ=[
+ {id:'egg',t:'הַבֵּיצָה',s:[['🥚','הָיְתָה בֵּיצָה.'],['🐣','אֶפְרוֹחַ בָּקַע מִן הַבֵּיצָה.'],['🐥','הָאֶפְרוֹחַ גָּדַל.'],['🐓','הָאֶפְרוֹחַ נַעֲשָׂה תַּרְנְגוֹל.']]},
+ {id:'tree',t:'הָעֵץ',s:[['🌰','שָׁתְלוּ זֶרַע בָּאֲדָמָה.'],['🌱','מִן הַזֶּרַע צָמַח נֶבֶט.'],['🌳','הַנֶּבֶט גָּדַל וְנַעֲשָׂה עֵץ.'],['🍎','עַל הָעֵץ גָּדְלוּ תַּפּוּחִים.']]},
+ {id:'ice',t:'הַקֶּרַח',s:[['🧊','הָיְתָה קֻבִּיַּת קֶרַח.'],['☀️','הַשֶּׁמֶשׁ חִמְּמָה אוֹתָהּ.'],['💧','הַקֶּרַח נָמַס וְנַעֲשָׂה מַיִם.']]},
+ {id:'ball',t:'הַבָּלוֹן',s:[['🎈','לְדָוִד הָיָה בָּלוֹן.'],['🌬️','נָשְׁבָה רוּחַ חֲזָקָה.'],['☁️','הַבָּלוֹן עָף אֶל הָעֲנָנִים.'],['😢','דָּוִד הָיָה עָצוּב.']]},
+ {id:'shab',t:'לֵיל שַׁבָּת',s:[['🕍','אַבָּא חָזַר מִבֵּית הַכְּנֶסֶת.'],['🍷','אַבָּא עָשָׂה קִדּוּשׁ.'],['🍞','כֻּלָּם אָכְלוּ חַלָּה.'],['🎶','כֻּלָּם שָׁרוּ זְמִירוֹת.']]},
+ {id:'rain',t:'הַגֶּשֶׁם',s:[['☁️','עֲנָנִים כִּסּוּ אֶת הַשָּׁמַיִם.'],['🌧️','יָרַד גֶּשֶׁם.'],['🌈','אַחֲרֵי הַגֶּשֶׁם הוֹפִיעָה קֶשֶׁת.']]},
+ {id:'cake',t:'הָעוּגָה',s:[['🥚','שָׁבְרוּ בֵּיצִים לַקְּעָרָה.'],['🥣','עֵרְבוּ אֶת הַבָּצֵק.'],['🔥','אָפוּ אֶת הַבָּצֵק בַּתַּנּוּר.'],['🎂','הָעוּגָה מוּכָנָה!']]}
+];
+function viewLanguage(m){
+  let mode=S.lmode||'story',lastS=null,lastQ=null;
+  m.innerHTML=`<header class="vh"><h2>שפה והבנה</h2><p>כדי להבין מה שקוראים, צריך גם לקרוא את המילים וגם להבין את השפה. כאן מתרגלים את ההבנה בשמיעה, בלי לקרוא: מקשיבים לסיפור ועונים, עושים מה שמבקשים, ממיינים מילים לקבוצות ומסדרים סיפור לפי הסדר.</p></header>
+   <div class="seg" id="seg"><button type="button" data-m="story">הבנת הנשמע</button><button type="button" data-m="dir">הוראות</button><button type="button" data-m="cat">קבוצות מילים</button><button type="button" data-m="seq">סדר וסיפור</button></div>
+   <section class="desk stack" id="stage"></section>
+   <div class="tip"><h3>למבוגר שמלווה</h3><p>השלב מתאים כבר לגיל הגן, ולצד שלבי הקריאה. אחרי כל תרגיל כדאי לדבר: לשאול "למה?", לבקש מהילד לספר במילים שלו, ולהוסיף מילה או שתיים למה שהוא אומר. אם קשה לילד להבין או להתבטא, כדאי לקרוא את <a href="#guide">המדריך להורים</a>.</p></div>`;
+  const seg=$('#seg'),stage=$('#stage');
+  seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;S.lmode=mode;save();setSeg(seg,mode);run()};
+  setSeg(seg,mode);run();
+  function run(){stopAll();({story,dir,cat,seq})[mode]()}
+  const slow=()=>({rate:Math.max(.6,S.settings.rate-.05)});
+  const optHTML=(o,j)=>`<button type="button" class="opt emo lopt" data-j="${j}"><span aria-hidden="true">${o[0]}</span><small>${o[1]}</small></button>`;
+
+  /* 1. a short story is heard (not shown), then who / what / where / when / why questions */
+  function story(){
+    const k=choose(LSTORIES.map(x=>'ls:'+x.id),lastS);lastS=k;const T=LSTORIES.find(x=>'ls:'+x.id===k);
+    let qi=0,good=0;
+    stage.innerHTML=`<h3>${T.title}</h3>
+      <p class="muted">מקשיבים טוב לסיפור, ואחר כך עונים על שאלות. אפשר לשמוע אותו כמה פעמים שרוצים.</p>
+      <div class="row" style="justify-content:center"><button class="btn primary lg" id="lsHear" type="button">שמיעת הסיפור</button><button class="btn lg" id="lsGo" type="button">לשאלות</button></div>
+      <details class="adult"><summary>למבוגר: הצגת הסיפור</summary><p class="read" style="font-size:1.3rem;line-height:1.9;margin:8px 0 0">${T.t}</p></details>
+      <div id="lsQ"></div>`;
+    $('#lsHear').onclick=()=>speak(T.t,slow());
+    later(()=>speak(T.t,slow()),300);
+    $('#lsGo').onclick=e=>{e.currentTarget.hidden=true;$('#lsHear').textContent='שמיעה חוזרת';ask()};
+    function ask(){
+      const host=$('#lsQ');
+      if(qi>=T.q.length){
+        host.innerHTML=`<div class="stack" style="gap:12px;border-top:1px solid var(--line);padding-top:16px">
+          <p class="feedback ok">${good} מתוך ${T.q.length} תשובות נכונות בניסיון הראשון.</p>
+          <p class="note">עכשיו בקשו מהילד לספר את הסיפור במילים שלו: מי היה בסיפור, מה קרה קודם, מה קרה אחר כך ואיך זה נגמר.</p></div>`;
+        award(good===T.q.length?3:1);nextBtn($('.note',host),'סיפור אחר',story);return}
+      const [q,os]=T.q[qi],opts=shuffle(os.map((o,j)=>({o,ok:j===0})));let first=true;
+      host.innerHTML=`<div class="stack" style="gap:12px;border-top:1px solid var(--line);padding-top:16px">
+        <div class="row" style="justify-content:space-between"><span class="label">שאלה ${qi+1} מתוך ${T.q.length}</span><button class="btn small" id="lsQs" type="button">שמיעת השאלה</button></div>
+        <p class="gq read" style="letter-spacing:0">${q}</p>
+        <div class="opts lopts">${opts.map((x,j)=>optHTML(x.o,j)).join('')}</div>
+        <p class="feedback center" id="lsFb"></p></div>`;
+      $('#lsQs').onclick=()=>speak(q);speak(q);
+      $$('.lopt',host).forEach(b=>b.onclick=()=>{const x=opts[Number(b.dataset.j)],fb=$('#lsFb');
+        if(x.ok){b.classList.add('right');$$('.lopt',host).forEach(y=>y.disabled=true);stat('lstory',first);if(first)good++;
+          fb.className='feedback center ok';fb.textContent=pick(PRAISE);speak(x.o[1]);qi++;later(ask,1400)}
+        else{first=false;b.classList.add('wrong','shake');b.disabled=true;fb.className='feedback center bad';fb.textContent='לא בדיוק. אפשר לשמוע שוב את הסיפור, ולנסות תשובה אחרת.'}});
+    }
+  }
+
+  /* 2. follow spoken directions: one, two or three steps, and the words "before" and "after" */
+  function dir(){
+    let lev=S.dlev||1;
+    const LV=[[1,'צעד אחד'],[2,'שני צעדים'],[3,'שלושה צעדים'],[4,'לפני ואחרי']];
+    stage.innerHTML=`<div class="field"><span class="label">רמה</span><div class="chips" id="dlv">${LV.map(([n,t])=>`<button type="button" class="chip" data-l="${n}">${t}</button>`).join('')}</div></div><div id="dHost" class="stack"></div>`;
+    const mark=()=>$$('#dlv .chip').forEach(c=>c.setAttribute('aria-pressed',Number(c.dataset.l)===lev));mark();
+    $('#dlv').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;lev=Number(b.dataset.l);S.dlev=lev;save();mark();round()};
+    round();
+    function round(){
+      stopAll();
+      const items=shuffle(LDIR).slice(0,6),n=lev===4?2:lev,tgt=items.slice(0,n);
+      let text;
+      if(lev===4){const [a,b]=tgt;text=pick([`גְּעוּ ${b[1]}, אֲבָל קֹדֶם ${a[1]}.`,`לִפְנֵי שֶׁנּוֹגְעִים ${b[1]}, גְּעוּ ${a[1]}.`,`גְּעוּ ${b[1]} אַחֲרֵי שֶׁתִּגְּעוּ ${a[1]}.`])}
+      else text='גְּעוּ '+tgt.map(x=>x[1]).join(n===2?', וְאַחַר כָּךְ ':', אַחַר כָּךְ ').replace(/, אַחַר כָּךְ ([^,]+)$/,', וּבַסּוֹף $1')+'.';
+      let step=0,first=true;
+      $('#dHost').innerHTML=`<p class="center muted">מקשיבים להוראה, ונוגעים בתמונות לפי הסדר.</p>
+        <div class="row" style="justify-content:center"><button class="btn primary lg" id="dSay" type="button">שמיעת ההוראה</button></div>
+        <div class="lgrid6">${items.map((x,i)=>`<button type="button" class="opt emo" data-i="${i}" aria-label="תמונה">${x[0]}</button>`).join('')}</div>
+        <p class="feedback center" id="dFb"></p>
+        <details class="adult"><summary>למבוגר: הצגת ההוראה</summary><span class="read" style="letter-spacing:0">${text}</span></details>`;
+      const say=()=>speak(text,slow());$('#dSay').onclick=say;later(say,300);
+      $$('#dHost .opt').forEach(b=>b.onclick=()=>{const it=items[Number(b.dataset.i)],fb=$('#dFb');
+        if(it===tgt[step]){b.classList.add('right');b.disabled=true;b.insertAdjacentHTML('beforeend',`<span class="ord">${step+1}</span>`);step++;
+          if(step===n){$$('#dHost .opt').forEach(y=>y.disabled=true);stat('ldir',first);award(first?2:1);
+            fb.className='feedback center ok';fb.innerHTML=`${pick(PRAISE)} <span class="read" style="letter-spacing:0">${text}</span>`;nextBtn(fb,'הוראה הבאה',round)}}
+        else{first=false;b.classList.add('wrong','shake');later(()=>b.classList.remove('wrong','shake'),700);
+          fb.className='feedback center bad';fb.textContent='הקשיבו שוב להוראה.';later(say,800)}});
+    }
+  }
+
+  /* 3. word groups: which picture does not belong, or which one belongs */
+  function cat(){
+    stopAll();
+    const C=pick(LCATS),others=shuffle(LCATS.filter(x=>x!==C)),odd=Math.random()<.5;
+    let opts,q;
+    if(odd){opts=shuffle([...shuffle(C.i).slice(0,3).map(o=>({o,ok:false})),{o:pick(others[0].i),ok:true}]);q='אֵיזוֹ תְּמוּנָה לֹא שַׁיֶּכֶת לַקְּבוּצָה?'}
+    else{opts=shuffle([{o:pick(C.i),ok:true},...others.slice(0,3).map(g=>({o:pick(g.i),ok:false}))]);q=C.q}
+    let first=true;
+    stage.innerHTML=`<p class="gq read center" style="letter-spacing:0">${q}</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="cSay" type="button">שמיעת השאלה</button></div>
+      <div class="opts lopts">${opts.map((x,j)=>`<button type="button" class="opt emo lopt" data-j="${j}"><span aria-hidden="true">${x.o[0]}</span><small hidden>${x.o[1]}</small></button>`).join('')}</div>
+      <p class="feedback center" id="cFb"></p>`;
+    $('#cSay').onclick=()=>speak(q);speak(q);
+    $$('.lopt',stage).forEach(b=>b.onclick=()=>{const x=opts[Number(b.dataset.j)],fb=$('#cFb');
+      if(x.ok){b.classList.add('right');$$('.lopt',stage).forEach(y=>{y.disabled=true;$('small',y).hidden=false});stat('lcat',first);award(first?2:1);
+        const why=odd?`כָּל הָאֲחֵרִים הֵם ${C.n}.`:`${x.o[1]} שַׁיָּךְ לַ${C.n}.`;
+        fb.className='feedback center ok';fb.innerHTML=`${pick(PRAISE)} <span class="read" style="letter-spacing:0">${why}</span>`;speak(why);
+        const tip=document.createElement('p');tip.className='note';tip.textContent='שאלו את הילד: למה? ומה עוד אפשר להוסיף לקבוצה הזו?';fb.after(tip);nextBtn(tip,'עוד אחת',cat)}
+      else{first=false;b.classList.add('wrong','shake');b.disabled=true;$('small',b).hidden=false;fb.className='feedback center bad';fb.textContent=pick(RETRY)}});
+  }
+
+  /* 4. put the pictures of a story in order, hear it, then tell it alone */
+  function seq(){
+    stopAll();
+    const k=choose(LSEQ.map(x=>'lq:'+x.id),lastQ);lastQ=k;const T=LSEQ.find(x=>'lq:'+x.id===k),N=T.s.length;
+    const cards=shuffle(T.s.map((s,i)=>({s,i})));const slots=new Array(N).fill(null);let first=true,done=false;
+    stage.innerHTML=`<h3>${T.t}</h3><p class="muted">מה קרה קודם, ומה אחר כך? נוגעים בתמונות לפי הסדר. כל תמונה משמיעה את המשפט שלה.</p>
+      <div class="sslots" id="qSl"></div><div class="lgrid6 cards" id="qCd"></div>
+      <div class="row" style="justify-content:center"><button class="btn good" id="qChk" type="button" disabled>בדיקה</button></div>
+      <p class="feedback center" id="qFb"></p><div id="qEnd"></div>`;
+    draw();
+    function draw(){
+      $('#qSl').innerHTML=slots.map((c,i)=>`<button type="button" class="sslot${c?' filled':''}" data-i="${i}" aria-label="מקום ${i+1}"><span class="sn">${i+1}</span>${c?c.s[0]:''}</button>`).join('');
+      $('#qCd').innerHTML=cards.map((c,j)=>`<button type="button" class="opt emo" data-j="${j}" ${slots.includes(c)||done?'disabled':''}>${c.s[0]}</button>`).join('');
+      $('#qChk').disabled=done||slots.includes(null);
+      $$('#qCd .opt').forEach(b=>b.onclick=()=>{const c=cards[Number(b.dataset.j)],i=slots.indexOf(null);if(i<0)return;slots[i]=c;speak(c.s[1]);$('#qFb').textContent='';draw()});
+      $$('#qSl .sslot').forEach(b=>b.onclick=()=>{if(done)return;const i=Number(b.dataset.i);if(slots[i]){slots[i]=null;draw()}});
+    }
+    $('#qChk').onclick=async()=>{
+      const wrong=slots.map((c,i)=>c.i!==i),fb=$('#qFb');
+      if(wrong.some(Boolean)){first=false;fb.className='feedback center bad';fb.textContent='עוד לא. התמונות באדום לא במקומן: הקישו עליהן כדי להוציא, ונסו שוב.';
+        draw();$$('#qSl .sslot').forEach((b,i)=>{if(wrong[i])b.classList.add('wrongs')});return}
+      done=true;draw();$$('#qSl .sslot').forEach(b=>b.classList.add('rights'));stat('lseq',first);award(first?3:1);
+      fb.className='feedback center ok';fb.textContent=pick(PRAISE);
+      $('#qEnd').innerHTML=`<ol class="seqtxt">${T.s.map(s=>`<li>${s[0]} ${s[1]}</li>`).join('')}</ol>
+        <p class="note">עכשיו הילד מספר את הסיפור לבד, לפי התמונות: "קֹדֶם... אַחַר כָּךְ... בַּסּוֹף...".</p>
+        <div class="row" style="justify-content:center"><button class="btn primary" id="qTold" type="button">הילד סיפר בעצמו</button><button class="btn" id="qNx" type="button">סיפור אחר</button></div>`;
+      $('#qTold').onclick=e=>{e.currentTarget.disabled=true;award(2);toast(pick(PRAISE))};$('#qNx').onclick=seq;
+      for(const s of T.s){if(!document.body.contains(fb))return;await speak(s[1],{queue:true});await sleep(250)}
+    };
+  }
+}
+
+/* ---------- guide for parents and teachers: speech, language and reading ---------- */
+const GUIDE_AGES=[
+ {a:'עד שנה',s:['לא מגיב לקולות חזקים, ולא מסתובב כשקוראים בשמו','לא ממלמל הברות כמו "בַּבַּבַּ" או "מַמַּמַּ" (בסביבות 9 עד 10 חודשים)','לא מצביע ולא מנופף לשלום (בסביבות שנה)']},
+ {a:'שנה וחצי',s:['אין עדיין מילים ראשונות','לא מבין בקשות פשוטות, כמו "תביא את הנעל"','לא מצביע כדי להראות משהו שמעניין אותו']},
+ {a:'שנתיים',s:['משתמש בפחות מ־50 מילים','לא מחבר שתי מילים יחד, כמו "אבא בא"','לא מבין שאלות פשוטות']},
+ {a:'3 שנים',s:['גם אנשים קרובים מבינים פחות ממחצית מדבריו','לא אומר משפטים קצרים','לא מבין בקשה של שני שלבים','לא פונה לילדים אחרים ולא משחק משחקי "כאילו"']},
+ {a:'4 עד 5 שנים',s:['אנשים שלא מכירים אותו מתקשים להבין אותו','מתקשה לספר מה קרה, לפי הסדר','הרבה שגיאות בדקדוק: זכר ונקבה, עבר ועתיד','מתקשה במשחקי חרוזים ובחלוקת מילה להברות','קשה לו להבין סיפור שמקריאים לו']},
+ {a:'גיל בית הספר',s:['מתקשה ללמוד את האותיות ואת הצליל של כל אחת, גם אחרי תרגול','קורא לאט מאוד, או מנחש מילים','קורא את המילים, אבל לא מבין את הקטע','מתקשה למצוא מילים, ואומר הרבה "זה" ו"הדבר הזה"','מתקשה לספר או לכתוב רעיון לפי הסדר']},
+ {a:'בכל גיל',s:['הילד איבד מילים או יכולות שכבר היו לו','גמגום שנמשך יותר מחצי שנה, או גמגום עם מאמץ, הימנעות מדיבור או מצוקה','קול צרוד שנמשך יותר מכמה שבועות','קושי בלעיסה או בבליעה, או השתנקות חוזרת בזמן האוכל','חשש בשמיעה: לא מגיב כשקוראים לו, מבקש להגביר את הקול']}
+];
+function viewGuide(m){
+  let age=0;const sel=new Set();
+  m.innerHTML=`<header class="vh"><h2>מדריך להורים ולמלמדים</h2><p>דיבור, שפה וקריאה קשורים זה בזה. ילד שמתקשה להבין או להתבטא בעל פה עלול להתקשות גם בקריאה, ולהפך. כאן ריכזנו סימנים שכדאי לשים לב אליהם, למי פונים, ומה אפשר לעשות בבית ובחדר כל יום.</p></header>
+   <div class="stack">
+    <section class="desk stack"><h3>סימנים שכדאי לבדוק</h3>
+     <p class="muted small">כל ילד מתפתח בקצב משלו, וסימן אחד אינו אבחנה. בוחרים גיל, ומסמנים מה שמתאים לילד. הסימונים לא נשמרים.</p>
+     <div class="chips" id="gAge">${GUIDE_AGES.map((g,i)=>`<button type="button" class="chip" data-a="${i}">${g.a}</button>`).join('')}</div>
+     <div class="checks" id="gList"></div><p class="feedback" id="gRes" aria-live="polite"></p></section>
+    <section class="desk stack prose wide"><h3>למי פונים בישראל</h3><ul>
+     <li><b>בדיקת שמיעה</b> היא כמעט תמיד הצעד הראשון כשיש עיכוב בדיבור או בשפה.</li>
+     <li><b>רופא הילדים או טיפת חלב:</b> מספרים להם על החשש, והם יכולים להפנות להערכה בקופת החולים, למשל ביחידה להתפתחות הילד או אצל קלינאי תקשורת.</li>
+     <li><b>בגן ובבית הספר:</b> משתפים את הגננת או את המלמד. הצוות יכול להיעזר במתי"א, ולפעמים מגיעים לוועדת זכאות ואפיון, שקובעת אילו שירותים יקבל הילד.</li>
+     <li><b>קשיים בקריאה:</b> אבחון דידקטי והוראה מתקנת, אצל איש מקצוע מוסמך.</li>
+     <li>כדאי לפנות מוקדם. ככל שהעזרה מתחילה מוקדם יותר, כך היא יעילה יותר, ואין טעם "לחכות שיעבור". אם הילד איבד מילים או יכולות שכבר היו לו, פונים מיד.</li></ul></section>
+    <section class="desk stack prose wide"><h3>מה עושים בבית ובחדר, כל יום</h3><ul>
+     <li><b>קריאה משותפת עם שיחה:</b> כשמקריאים ספר, עוצרים ושואלים "מה קורה כאן?", "מה יקרה עכשיו?", מחכים לתשובה, משבחים ומוסיפים עליה. בשיטה הזו ילדים קטנים התקדמו בשפה יותר מאשר בהקראה רגילה.<div class="cite">Whitehurst et al., 1988</div></li>
+     <li><b>מרחיבים את מה שהילד אומר:</b> הילד אומר "כלב רץ", והמבוגר עונה "כן, הכלב רץ מהר לגינה". לא מתקנים ולא מבקשים לחזור, רק אומרים נכון ומוסיפים.</li>
+     <li><b>נותנים זמן:</b> אחרי שאלה מחכים כמה שניות בשקט, לפני שעוזרים או עונים במקום הילד.</li>
+     <li><b>מילים חדשות:</b> מסבירים במילים פשוטות, מראים, ומשתמשים במילה כמה פעמים בכמה מצבים שונים.</li>
+     <li><b>משחקי צלילים:</b> חרוזים, מחיאת כף על כל הברה, "באיזה צליל מתחילה המילה?". גם פסוקים, ברכות ושירים קבועים, עם הקצב והחזרה שבהם, עוזרים.</li>
+     <li><b>לספר לפי הסדר:</b> שואלים "מה עשית היום? ומה קודם? ואחר כך?", ועוזרים לבנות סיפור קצר עם התחלה, אמצע וסוף.</li></ul></section>
+    <section class="desk stack prose wide"><h3>ילד שגדל עם שתי שפות</h3>
+     <p>ילד ששומע בבית עברית ויידיש, או שפה אחרת, לא מפתח לקות שפה בגלל זה. בהתחלה אוצר המילים מתחלק בין השפות, וזה תקין. כשיש לקות, הקושי ניכר בשתי השפות. כדאי לספר לקלינאי התקשורת על כל השפות שהילד שומע, ולא להפסיק לדבר איתו בשפת הבית.</p></section>
+    <section class="desk stack prose wide"><h3>ילד שמגמגם או מתקשה בהגייה</h3><ul>
+     <li>מדברים איתו לאט ובנחת, מקשיבים למה שהוא אומר ולא לאיך שהוא אומר, ולא משלימים לו את המילים.</li>
+     <li>לא אומרים "תירגע" או "תתחיל מחדש", ולא לוחצים עליו לקרוא בקול מול אחרים.</li>
+     <li>בתוכנה: בהגדרות התצוגה אפשר להפעיל "התחשבות בקשיי הגייה". אז ההקשבה האוטומטית מקבלת מילה שנאמרה עם החלפת צליל נפוצה, כמו ל במקום ר או ס במקום ש. בבדיקות קריאה מקובלות, טעות שנובעת מקושי בהגייה לא נחשבת טעות קריאה. בשטף כדאי להשוות את הילד רק לעצמו, ולוותר על הקריאה המואצת אם היא מלחיצה אותו.</li></ul></section>
+    <section class="desk stack prose wide"><h3>מה מתרגלים בכל חלק של התוכנה</h3><ul>
+     <li><a href="#language">שפה והבנה</a>: הבנת סיפור ששומעים, ביצוע הוראות, מיון מילים לקבוצות וסיפור לפי הסדר.</li>
+     <li><a href="#sounds">צלילים</a>: מודעות לצלילים, כלומר צליל פותח, הברות וחרוזים.</li>
+     <li><a href="#teach">לימוד קריאה</a> עד <a href="#spelling">כתיבה</a>: הקשר בין אות לצליל, וקריאה מדויקת של מילים.</li>
+     <li><a href="#fluency">שטף</a>: קריאה שוטפת ושאלות הבנה. <a href="#roots">שורשים</a> ו<a href="#grammar">דקדוק</a>: מבנה המילה והמשפט.</li></ul>
+     <p class="note">המדריך והתוכנה אינם תחליף לאבחון ולטיפול של איש מקצוע. אם יש חשש, פונים לרופא הילדים או לקלינאי תקשורת.</p></section>
+   </div>`;
+  const draw=()=>{
+    $$('#gAge .chip').forEach(c=>c.setAttribute('aria-pressed',Number(c.dataset.a)===age));
+    const g=GUIDE_AGES[age];
+    $('#gList').innerHTML=g.s.map((s,i)=>`<label><input type="checkbox" data-k="${age}:${i}" ${sel.has(age+':'+i)?'checked':''}><span>${s}</span></label>`).join('');
+    $$('#gList input').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.k):sel.delete(c.dataset.k);res()});res()};
+  const res=()=>{const r=$('#gRes'),n=sel.size,urgent=sel.has('6:0');
+    if(!n){r.className='feedback';r.textContent='לא סומנו סימנים.';return}
+    r.className='feedback bad';
+    r.textContent=urgent?'כשילד מאבד מילים או יכולות שכבר היו לו, פונים מיד לרופא הילדים.'
+      :`${n===1?'סומן סימן אחד':`סומנו ${n} סימנים`}. כדאי להתייעץ עם רופא הילדים או עם קלינאי תקשורת, ולבדוק גם שמיעה. בדיקה מוקדמת לא מזיקה, ואם יש צורך בעזרה, עדיף להתחיל מוקדם.`};
+  $('#gAge').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;age=Number(b.dataset.a);draw()};
+  draw();
+}
+
 /* ---------- about ---------- */
 function viewAbout(m){
   const L=(href,txt)=>`<a href="${href}" target="_blank" rel="noopener">${txt}</a>`;
@@ -2666,6 +2980,11 @@ function viewAbout(m){
     <li><b>ריווח בין אותיות:</b> מחקר אחד מצא שריווח רחב שיפר את הקריאה של ילדים דיסלקטים, אבל ניסיונות לשחזר את הממצא הצליחו רק בחלקם. לכן הריווח הוא הגדרה שכדאי לנסות, ולא ברירת מחדל קבועה.<div class="cite">${L('https://pubmed.ncbi.nlm.nih.gov/22665803/','Zorzi et al., 2012')}; Łuniewska et al., 2022</div></li>
     <li><b>הקשבה אוטומטית וציון:</b> התוכנה ממירה את הקריאה בקול לטקסט, משווה אותו לקטע מילה אחרי מילה, ומסמנת מילים שנקראו אחרת או דולגו. הציון הוא אחוז המילים שנקראו נכון. הגבולות לפי המקובל בהוראת קריאה: 95% ומעלה זו קריאה עצמאית, 90% עד 94% קטע שמתאים לתרגול, ומתחת ל־90% הקטע עדיין קשה. זיהוי דיבור יכול לטעות, במיוחד אצל ילדים, ולפעמים הוא "מתקן" מילה שנקראה לא נכון. לכן המבוגר יכול לתקן כל סימון, והציון מתעדכן. התוכנה לא שומעת שגיאות בניקוד שלא משנות את המילה, ולא בודקת הטעמה ואינטונציה.<div class="cite">Betts, 1946 (רמות קריאה)</div></li>
     <li><b>גופנים מיוחדים לדיסלקטים</b> לא הראו יתרון במחקרים מבוקרים. לכן התוכנה מציעה גופנים נקיים.<div class="cite">Wery & Diliberto, 2017; Kuster et al., 2018</div></li>
+    <li><b>קריאה טובה עומדת על שתי רגליים:</b> לפענח את המילים, ולהבין את השפה. ההבנה של קטע תלויה בשתיהן, וחולשה באחת מהן מספיקה כדי לפגוע בה. לכן נוסף שלב "שפה והבנה", שמתרגל הבנת סיפור ששומעים, ביצוע הוראות, אוצר מילים וסיפור לפי הסדר, בלי לקרוא.<div class="cite">Gough & Tunmer, 1986</div></li>
+    <li><b>קשיי שפה נפוצים יותר משחושבים:</b> סקר אוכלוסייה גדול מצא לקות שפה התפתחותית אצל כ־7.6% מהילדים בתחילת בית הספר, ובדרך כלל בלי שאובחנה. ילדים עם לקות שפה נמצאים בסיכון גבוה לקשיים בקריאה, בעיקר בהבנה. לכן נוסף גם מדריך להורים, עם סימנים שכדאי לשים לב אליהם לפי גיל.<div class="cite">Norbury et al., 2016; Catts et al., 2002</div></li>
+    <li><b>חרוזים:</b> היכולת לשמוע חרוז ולמיין מילים לפי הצלילים שלהן קשורה להצלחה בקריאה, ואימון בה עזר לילדים בהמשך. לכן נוסף תרגול "חרוזים" בשלב הצלילים.<div class="cite">Bradley & Bryant, 1983</div></li>
+    <li><b>סיפור לפי הסדר:</b> סקירה של מחקרים על טיפול שפתי בעזרת סיפורים, אצל ילדים עם לקות שפה, מצאה שהוא שיפר את היכולת לספר סיפור. לכן בתרגול "סדר וסיפור" הילד מסדר תמונות, שומע את הסיפור ואז מספר אותו בעצמו.<div class="cite">Petersen, 2011</div></li>
+    <li><b>התחשבות בקשיי הגייה:</b> בבדיקות קריאה מקובלות, טעות שנובעת מקושי בהגייה או ממבטא לא נחשבת טעות קריאה. לכן אפשר להפעיל בהגדרות התחשבות בהחלפות צליל נפוצות, כדי שההקשבה האוטומטית לא תוריד ציון לילד שמתקשה בדיבור.<div class="cite">DIBELS, כללי הציון של קריאה בקול</div></li>
     <li><b>חזרה מרווחת:</b> פריט שנקרא בטעות חוזר מהר, ופריט שנקרא נכון כמה פעמים חוזר לעתים רחוקות יותר.</li>
    </ul>
    <h3>לימוד קריאה מההתחלה</h3>
@@ -2701,3 +3020,5 @@ function viewAbout(m){
 applySettings();renderWho();renderStars();route();initVoice();initCloud();
 })();
 </script>
+
+</body></html>
