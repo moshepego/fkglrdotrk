@@ -271,6 +271,9 @@ input[type=text]:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 
 .tsyl.on{border:2px solid var(--accent);background:var(--accent-soft)}
 .qopt.tbig{font-size:2.2rem;min-width:110px;padding:8px 22px;letter-spacing:0}
 .tsent{font-size:calc(var(--read-size) * 1.5)}
+.tsent .w.miss{background:var(--bad-soft);border-radius:6px;text-decoration:underline wavy var(--bad);text-underline-offset:6px;cursor:pointer}
+.tsent .w.miss .s{color:var(--bad)!important}
+.qopt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .temo{font-size:3rem;text-align:center}
 
 /* students */
@@ -325,6 +328,16 @@ input[type=text]:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 
 .wd.err .s{color:inherit!important}
 .wd.pace{background:var(--pace)}
 .wd.heard{background:var(--ok-soft)}
+.wd.say{background:var(--pace)}
+.nonik .wd.shown{background:var(--accent-soft)}
+.missbox{display:grid;gap:8px;background:var(--bg);border-radius:16px;padding:14px 16px}
+.missbox h4{margin:0}
+.rangrid{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(4px,1.5vw,12px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(8px,2vw,18px);direction:rtl}
+.rangrid.hide{filter:blur(14px);pointer-events:none}
+.rc{display:inline-block;width:clamp(22px,6vw,44px);aspect-ratio:1;border-radius:50%;justify-self:center}
+.rl{font-family:var(--read-font);font-size:clamp(1.3rem,5vw,2.4rem);font-weight:700;color:#111;justify-self:center;line-height:1.2}
+.row>.rl{color:var(--ink)}
+.misschip{font-size:1.5rem;letter-spacing:0}
 .grade{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--bg);border-radius:16px;padding:14px 18px}
 .grade .num{font-family:var(--f-display);font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .grade.g-top .num{color:var(--ok)} .grade.g-mid .num{color:var(--sun)} .grade.g-low .num{color:var(--bad)}
@@ -582,6 +595,8 @@ loadLocal();
 /* ---------- Hebrew text ---------- */
 const MARKS=/[֑-ׇ]/g;
 const base=s=>s.replace(MARKS,'');
+/* remove niqqud and cantillation but keep maqaf, sof pasuq and the like */
+const stripNik=s=>String(s).replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g,'');
 function clusters(w){
   const out=[];
   for(const ch of w){
@@ -841,7 +856,10 @@ function alignWords(exp,heard){
 }
 
 /* ---------- progress ---------- */
-function award(n){S.stars+=n;const d=today();S.days[d]=(S.days[d]||0)+n;save();renderStars(true);
+const SESS={t0:0,last:0,told:false};
+function sessionCheck(){const now=Date.now();if(!SESS.t0||now-SESS.last>10*6e4){SESS.t0=now;SESS.told=false}SESS.last=now;
+  if(!SESS.told&&now-SESS.t0>15*6e4){SESS.told=true;setTimeout(()=>toast('כבר רבע שעה של תרגול. כל הכבוד על המאמץ! זה זמן טוב להפסקה.',5000),1300)}}
+function award(n){sessionCheck();S.stars+=n;const d=today();S.days[d]=(S.days[d]||0)+n;save();renderStars(true);
   const s=$('#stars'),b=document.createElement('span');b.className='burst';b.textContent='+'+n;s.appendChild(b);setTimeout(()=>b.remove(),950)}
 function stat(k,ok){const s=S.stats[k]||(S.stats[k]={c:0,t:0});s.t++;if(ok)s.c++;save()}
 const boxOf=k=>S.box[k]||0;
@@ -985,7 +1003,7 @@ const STAGES=[
   {v:'syllables',n:3,t:'צירופים',d:'אות ותנועה: בָּ, בִּי, בּוּ. לקרוא בדיוק, ואחר כך גם מהר.',k:['syll'],g:'בָּ'},
   {v:'words',n:4,t:'מילים',d:'לקרוא מילים בהברות צבעוניות, גם בקול, ולבחור את התמונה.',k:['words','voice'],g:'מִ'},
   {v:'spelling',n:5,t:'כתיבה',d:'לשמוע מילה ולבנות אותה מאותיות. כתיבה מחזקת גם את הקריאה.',k:['spell'],g:'כְּ'},
-  {v:'fluency',n:6,t:'שטף',d:'לקרוא קטע בקול: התוכנה מקשיבה, מסמנת טעויות ונותנת ציון.',k:['compr','vread'],g:'שׁ'},
+  {v:'fluency',n:6,t:'שטף',d:'לשמוע קטע, ואז לקרוא אותו בקול: התוכנה מקשיבה, מסמנת טעויות ונותנת ציון. אפשר לקרוא גם בלי ניקוד.',k:['compr','vread'],g:'שׁ'},
   {v:'roots',n:7,t:'שורשים',d:'למצוא את השורש ואת משפחת המילים: כָּתַב, מִכְתָּב, כְּתִיבָה.',k:['roots'],g:'שֹׁ'},
   {v:'grammar',n:8,t:'דקדוק',d:'כללי הדקדוק בלשון הקודש: דגש, שווא, ה"א הידיעה, זמנים ובניינים, עם תרגול.',k:['gram'],g:'דְּ'},
   {v:'aramaic',n:9,t:'ארמית לגמרא',d:'המילים והכללים של הארמית, וקריאת גמרא עם פירוש לכל מילה.',k:['aram'],g:'תָּא'}
@@ -1190,6 +1208,7 @@ const TFINAL='םןךףץ',TGUTT=['א','ה','ח','ע'];
 const tSyl=(l,v)=>{if(v==='וֹ'||v==='וּ')return (l+v).normalize('NFC');if(v==='ִי')return (l+'ִ').normalize('NFC')+'י';return (l+v).normalize('NFC')};
 const tOk=(l,v)=>!TFINAL.includes(l)&&!(v==='ְ'&&TGUTT.includes(l))&&!(['ֲ','ֱ','ֳ'].includes(v)&&!TGUTT.includes(l))&&!(v==='ִי'&&l==='י')&&!((v==='וֹ'||v==='וּ'||v==='ֹ')&&l==='ו');
 const tVname=v=>TVINFO[v][1].replace(' מָלֵא','');
+const tVmark=v=>v==='וֹ'||v==='וּ'?v:'◌'+v;
 const tChant=(l,v)=>`${tVname(v)} ${TLINFO[l][1]} ${tSyl(l,v)}`;
 /* everything learned up to and including lesson i */
 function tUpTo(i){const L=[],V=[],W=[];TLESSONS.slice(0,i+1).forEach(x=>{L.push(...x.L);V.push(...x.V);W.push(...x.W)});return {L,V,W}}
@@ -1237,7 +1256,7 @@ function viewTeach(m){
      <details class="desk guide"><summary><b>למבוגר שמלמד: איך עובדים עם השיעורים</b></summary>
       <ul>
        <li>שיעור קצר בכל יום, 10 עד 15 דקות. שיעור אחד יכול להימשך כמה ימים, ואין בזה שום בעיה.</li>
-       <li>לכל שיעור ארבעה חלקים: <b>הכרות</b> (המבוגר מראה ואומר, והילד חוזר), <b>צירוף</b> (קוראים יחד בניגון: קָמַץ בֵּית בָּ), <b>שמע ובחר</b> (הילד מקשיב ובוחר לבד), ו<b>קריאה לבד</b>.</li>
+       <li>לכל שיעור חמישה חלקים: <b>הכרות</b> (המבוגר מראה ואומר, והילד חוזר), <b>צירוף</b> (קוראים יחד בניגון: קָמַץ בֵּית בָּ), <b>שמע ובחר</b> (הילד מקשיב ובוחר לבד), <b>קריאה לבד</b>, ו<b>כתיבה</b> (שומעים צירוף ובונים אותו מאות ומתנועה).</li>
        <li>מדגישים את הצליל של האות, ולא רק את שמה: האות בּ נשמעת "בּ".</li>
        <li>אותיות שנראות דומות (ב–כ, ד–ר, ה–ח–ת, ו–ז) נלמדות בשיעורים רחוקים זה מזה. בכל אחת יש סימן שעוזר להבדיל אותה מהאחרות.</li>
        <li>כל מילה ומשפט בשיעור בנויים רק מאותיות ומתנועות שכבר נלמדו. כך הילד באמת קורא, ולא מנחש.</li>
@@ -1255,7 +1274,7 @@ function viewTeach(m){
     stopAll();window.scrollTo(0,0);
     const T=TLESSONS[i],syl=tLessonSyl(i),prev=i?tUpTo(i-1):{L:[],V:[],W:[]};
     const items=[...T.L.map(l=>({t:'l',g:l})),...T.V.map(v=>({t:'v',g:v}))];
-    const STEPS=['הכרות','צירוף','שמע ובחר','קריאה לבד','סיכום'];
+    const STEPS=['הכרות','צירוף','שמע ובחר','קריאה לבד','כתיבה','סיכום'];
     let step=0;const score={c:0,t:0};
     m.innerHTML=`<header class="vh"><button class="btn small" id="tBack" type="button">→ כל השיעורים</button>
       <h2 style="margin-top:10px">שיעור ${i+1}: <span class="read" style="letter-spacing:.25em">${tTitle(T)}</span></h2><p>${TPARTS[T.p]}</p></header>
@@ -1264,7 +1283,7 @@ function viewTeach(m){
     $('#tBack').onclick=list;
     const stage=$('#tStage');
     function go(k){stopAll();step=k;$$('#tSteps li').forEach(li=>{const n=Number(li.dataset.k);li.className=n<k?'past':n===k?'cur':''});
-      [intro,blend,choose3,readAlone,summary][k]();window.scrollTo(0,0)}
+      [intro,blend,choose3,readAlone,write,summary][k]();window.scrollTo(0,0)}
     const navRow=(label,fn)=>{const d=document.createElement('div');d.className='row';d.style.justifyContent='center';
       d.innerHTML=`<button class="btn primary lg" type="button">${label}</button>`;stage.append(d);d.firstChild.onclick=fn};
     go(0);
@@ -1364,7 +1383,7 @@ function viewTeach(m){
       const again=new Set();let k=0,c0=0,first=list.length;
       next();
       function next(){
-        if(k>=list.length){score.c+=c0;score.t+=first;stage.innerHTML=`<p class="center feedback ok">${c0} מתוך ${first} נקראו נכון בפעם הראשונה.</p>`;navRow('לסיכום ←',()=>go(4));return}
+        if(k>=list.length){score.c+=c0;score.t+=first;stage.innerHTML=`<p class="center feedback ok">${c0} מתוך ${first} נקראו נכון בפעם הראשונה.</p>`;navRow('לכתיבה ←',()=>go(4));return}
         const it=list[k],isRe=k>=first;
         const body=it.t==='s'?it.s:it.t==='w'?sylHTML(it.s):sentHTML(it.s);
         stage.innerHTML=`<p class="muted small"><b>למבוגר:</b> הילד קורא לבד, בקול, ומצביע באצבע. מסמנים בהגינות. אם הייתה טעות, שומעים יחד וקוראים שוב.</p>
@@ -1391,13 +1410,55 @@ function viewTeach(m){
                 if(!got.trim()){vfb.className='center feedback';vfb.textContent='לא שמעתי. נסו שוב, בקול ובבירור.';return}
                 const want=it.s.split(/\s+/).map(w=>w.replace(/[^א-ת֑-ׇ]/g,'')).filter(Boolean),h=heardTokens(got);
                 const ok=want.every(w=>h.some(x=>sameW(w,x)));
-                vfb.className='center feedback '+(ok?'ok':'bad');vfb.textContent=`שמעתי "${got.trim()}".`+(ok?' '+pick(PRAISE):' המבוגר יכול לסמן אם הקריאה הייתה נכונה.');
+                /* explicit feedback: in a sentence, mark exactly which words were not heard right */
+                let marked=0;const ws=$$('#tIt .w',stage);
+                if(it.t==='p'&&!ok&&ws.length===want.length){const st=alignWords(want,h);
+                  ws.forEach((el,j)=>{const bad=st[j]!=='ok';el.classList.toggle('miss',bad);if(bad){marked++;el.title='הקשה משמיעה את המילה';el.onclick=()=>speak(want[j])}})}
+                vfb.className='center feedback '+(ok?'ok':'bad');vfb.textContent=`שמעתי "${got.trim()}".`+(ok?' '+pick(PRAISE):marked?' המילים המסומנות לא נשמעו נכון. הקישו עליהן כדי לשמוע, וקראו שוב את כל המשפט.':' המבוגר יכול לסמן אם הקריאה הייתה נכונה.');
                 if(ok&&!$('#tYes').disabled)done(true)}});
             later(()=>{if(sess)sess.stop().catch(()=>{})},it.t==='p'?12000:7000)}}
       }
     }
 
-    /* 5. summary — move on at 80% */
+    /* 5. write — hear a syllable and build it from a letter and a vowel: spelling strengthens reading */
+    function write(){
+      const all=tUpTo(i),N=5,rounds=shuffle(syl).slice(0,N);
+      while(rounds.length<N&&syl.length)rounds.push(pick(syl));
+      let r=0,c0=0;
+      next();
+      function next(){
+        if(r>=N){score.c+=c0;score.t+=N;stage.innerHTML=`<p class="center feedback ok">${c0} מתוך ${N} נכתבו נכון בפעם הראשונה.</p>`;navRow('לסיכום ←',()=>go(5));return}
+        const x=rounds[r];
+        /* options never sound the same as the answer, so a heard syllable has only one right spelling here */
+        const conf=(CONFUSE[base(x.l)]||'').split(''),Ls=[...new Set(all.L)].filter(l=>l!==x.l&&TSND[l]!==TSND[x.l]);
+        const lo=[x.l,...shuffle(Ls.filter(l=>conf.includes(base(l)))).slice(0,1)];
+        shuffle(Ls).forEach(l=>{if(lo.length<4&&!lo.includes(l))lo.push(l)});
+        const vs=[x.v,...shuffle([...new Set(all.V)].filter(v=>TVSND[v]!==TVSND[x.v])).slice(0,3)];
+        let L=null,V=null,first=true;
+        stage.innerHTML=`<p class="muted small"><b>למבוגר:</b> הילד שומע צירוף, ובוחר את האות ואת התנועה שכותבים אותו. כשכותבים, שמים לב לכל אות ולכל תנועה, וזה מחזק גם את הקריאה.</p>
+          <p class="center muted">${r+1} מתוך ${N}</p>
+          <div class="row" style="justify-content:center"><button class="btn primary lg" id="tHear" type="button">שמיעה</button></div>
+          <div class="blend paper" id="tWr" aria-live="polite"></div>
+          <p class="label center">איזו אות?</p><div class="gopts row" style="justify-content:center" id="tWL">${shuffle(lo).map(l=>`<button type="button" class="qopt tbig" data-l="${l}" aria-pressed="false">${l}</button>`).join('')}</div>
+          <p class="label center">איזו תנועה?</p><div class="gopts row" style="justify-content:center" id="tWV">${shuffle(vs).map(v=>`<button type="button" class="qopt tbig" data-v="${v}" aria-pressed="false">${tVmark(v)}</button>`).join('')}</div>
+          <p class="feedback center" id="tFb"></p>`;
+        const say=()=>speak(x.s),wr=$('#tWr'),fb=$('#tFb');
+        $('#tHear').onclick=say;later(say,300);
+        const draw=()=>{wr.innerHTML=`<span class="bl-c read">${L||'?'}</span><span class="bl-op">+</span><span class="bl-v read">${V?tVmark(V):'?'}</span><span class="bl-op">=</span><span class="bl-r read">${L&&V?tSyl(L,V):'?'}</span>`;
+          $$('#tWL .qopt',stage).forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));$$('#tWV .qopt',stage).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V))};
+        draw();
+        const check=()=>{if(!L||!V)return;
+          if(L===x.l&&V===x.v){$$('.qopt',stage).forEach(q=>q.disabled=true);if(first){c0++;award(1)}stat('teach',first);grade('syl:'+x.s,first);
+            wr.querySelector('.bl-r').classList.add('pop');fb.className='feedback center ok';fb.textContent=pick(PRAISE);later(()=>{r++;next()},1100)}
+          else{const got=tSyl(L,V);first=false;fb.className='feedback center bad';
+            fb.textContent=(L!==x.l&&V!==x.v?'האות והתנועה לא מתאימות':L!==x.l?'האות לא מתאימה':'התנועה לא מתאימה')+' למה ששמענו. הקשיבו שוב ונסו.';
+            if(tOk(L,V))speak(got);later(()=>{if(L!==x.l)L=null;if(V!==x.v)V=null;draw();say()},1500)}};
+        $$('#tWL .qopt',stage).forEach(b=>b.onclick=()=>{L=b.dataset.l;draw();check()});
+        $$('#tWV .qopt',stage).forEach(b=>b.onclick=()=>{V=b.dataset.v;draw();check()});
+      }
+    }
+
+    /* 6. summary — move on at 80% */
     function summary(){
       const pct=score.t?Math.round(100*score.c/score.t):0,ok=pct>=80,prevBest=ST.done[T.id];
       ST.done[T.id]=Math.max(prevBest||0,pct);save();award(ok?5:2);
@@ -1675,6 +1736,9 @@ function viewFluency(m){
     m.innerHTML=`<div class="row" style="margin-bottom:14px"><button class="btn ghost" id="back" type="button">→ כל הקטעים</button><h2 style="flex:1">${p.title}</h2></div>
       <div class="seg" id="mseg"><button type="button" data-m="self">קריאה בקצב שלי</button><button type="button" data-m="acc">קריאה מואצת</button></div>
       <section class="desk stack">
+       <div class="row" id="pre-row"><button class="chip" id="pre" type="button" aria-pressed="false">האזנה לקטע לפני הקריאה</button>
+        <button class="chip" id="nik" type="button" aria-pressed="${!!S.nonik}">בלי ניקוד</button>
+        <span class="small muted" id="nikNote"></span></div>
        <div class="toolbar"><div class="row"><button class="btn primary lg" id="go" type="button">התחלת קריאה</button><span class="timer" id="clock">0:00</span></div>
         <div class="row" id="tools"><button class="chip" id="lis" type="button" data-voice hidden aria-pressed="${S.listen!==false}">${MIC} הקשבה אוטומטית</button>
          <span class="small muted" data-novoice hidden>הקשבה אוטומטית לא זמינה בדפדפן הזה</span>
@@ -1690,6 +1754,25 @@ function viewFluency(m){
     voiceUI();
     $('#lis').onclick=e=>{if(running)return;S.listen=S.listen===false;save();e.currentTarget.setAttribute('aria-pressed',S.listen!==false)};
     const box=$('#ptext'),words=$$('.wd',box);
+    /* reading without niqqud: the bridge to ordinary text. A tap shows a word's niqqud, a second tap reads it aloud */
+    const pointed=words.map(w=>w.innerHTML),plain=words.map(w=>stripNik(w.textContent)),shown=new Set();
+    const nikOn=()=>!!S.nonik;
+    function paintNik(){words.forEach((w,i)=>{const pl=nikOn()&&!shown.has(i);w.innerHTML=pl?escH(plain[i]):pointed[i];w.classList.toggle('shown',nikOn()&&shown.has(i))});
+      box.classList.toggle('nonik',nikOn());$('#nikNote').textContent=nikOn()?'הקשה על מילה מראה את הניקוד שלה. מתאים אחרי שהקריאה המנוקדת כבר מדויקת, בדרך כלל מכיתה ג׳.':''}
+    $('#nik').onclick=e=>{if(running)return;S.nonik=!S.nonik;save();e.currentTarget.setAttribute('aria-pressed',S.nonik);shown.clear();paintNik();if(mode==='self')$('#hint').textContent=hintSelf()};
+    const hintSelf=()=>nikOn()?'בלי ניקוד: הקשה על מילה מראה את הניקוד שלה, והקשה נוספת משמיעה אותה. בזמן הקריאה: המבוגר מקיש על מילה שנקראה בטעות.':HINT_SELF;
+    /* listening preview: hear the passage read aloud, phrase by phrase, before reading it alone */
+    let pv=0;
+    const stopPre=()=>{if(!pv)return;pv++;pv=0;try{speechSynthesis.cancel()}catch(e){}words.forEach(w=>w.classList.remove('say'));$('#pre').setAttribute('aria-pressed','false')};
+    $('#pre').onclick=async()=>{if(running)return;if(pv){stopPre();return}
+      const me=pv=Date.now();$('#pre').setAttribute('aria-pressed','true');
+      const chunks=[];let cur=[];
+      words.forEach(w=>{cur.push(w);const nx=w.nextSibling,t=nx&&nx.nodeType===3?nx.textContent:'';if(/[,.:;?!׃]/.test(t)||cur.length>=6){chunks.push(cur);cur=[]}});
+      if(cur.length)chunks.push(cur);
+      for(const c of chunks){if(pv!==me||!document.body.contains(box))return;
+        words.forEach(w=>w.classList.remove('say'));c.forEach(w=>w.classList.add('say'));
+        await speak(c.map(w=>w.dataset.w).join(' '),{queue:true})}
+      if(pv===me){pv=0;words.forEach(w=>w.classList.remove('say'));$('#pre').setAttribute('aria-pressed','false');toast('עכשיו קוראים לבד',2000)}};
     let running=false,t0=0,errs=new Set(),endIdx=N,picking=false,ruler=false,line=0,pacer=null,clockId=null,lastSec=0,fixing=false;
 
     /* mode: self-paced reading, or accelerated reading (text fades in reading direction) */
@@ -1702,7 +1785,7 @@ function viewFluency(m){
       if(running)return;mode=v;S.fmode=v;save();setSeg($('#mseg'),v);resetText();$('#result').innerHTML='';
       $('#tools').hidden=v==='acc';if(v==='acc'){if(ruler)$('#rul').click();if(pacer)stopPace()}
       const go=$('#go');go.disabled=false;
-      if(v==='self'){$('#hint').textContent=HINT_SELF;go.textContent='התחלת קריאה'}
+      if(v==='self'){$('#hint').textContent=hintSelf();go.textContent='התחלת קריאה'}
       else{const t=target();
         if(!t){$('#hint').textContent='קודם קוראים את הקטע פעם אחת בקצב הרגיל ("קריאה בקצב שלי"). לפי הקריאה הזו נקבע הקצב שבו המילים נעלמות.';go.disabled=true}
         else $('#hint').textContent=`המילים ייעלמו אחת אחרי השנייה, בקצב של ${t} מילים לדקה. קוראים בקול ונשארים לפני המילים שנעלמות. בסוף עונים על שאלות, בלי הטקסט.`;
@@ -1710,11 +1793,13 @@ function viewFluency(m){
     }
     $('#mseg').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
     function resetText(){words.forEach(w=>w.classList.remove('err','after','gone','pace','heard'))}
+    paintNik();
 
     box.onclick=e=>{const w=e.target.closest('.wd');if(!w||mode==='acc')return;const i=Number(w.dataset.i);
       if(picking){endIdx=i+1;picking=false;words.forEach((x,j)=>x.classList.toggle('after',j>=endIdx));show(lastSec);return}
       if(running){errs.has(i)?errs.delete(i):errs.add(i);w.classList.toggle('err')}
       else if(fixing&&i<endIdx){errs.has(i)?errs.delete(i):errs.add(i);w.classList.toggle('err');show(lastSec,false)}
+      else if(nikOn()&&!shown.has(i)){shown.add(i);paintNik()}
       else speak(w.dataset.w)};
     // ruler
     function lines(){const out=[];let cur=null;words.forEach(w=>{const t=w.offsetTop;if(!cur||Math.abs(t-cur.t)>8){cur={t,ws:[]};out.push(cur)}cur.ws.push(w)});return out}
@@ -1733,7 +1818,7 @@ function viewFluency(m){
     function stopPace(){if(pacer){clearInterval(pacer);timers.delete(pacer)}pacer=null;$('#pace').setAttribute('aria-pressed','false');words.forEach(w=>w.classList.remove('pace'))}
     const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);$('#clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-    $('#go').onclick=()=>{ mode==='acc'?runAcc():runSelf() };
+    $('#go').onclick=()=>{ stopPre();mode==='acc'?runAcc():runSelf() };
 
     /* self-paced reading; with listening on, speech recognition marks the errors */
     let voiceSess=null,usedVoice=false,heardF='',heardP='',voiceNone=false;
@@ -1768,8 +1853,8 @@ function viewFluency(m){
         if(usedVoice){
           go.disabled=true;$('#hint').textContent='בודק את הקריאה...';
           (voiceSess?voiceSess.stop():Promise.resolve()).catch(()=>{}).then(()=>{
-            go.disabled=false;$('#hint').textContent=HINT_SELF;scoreVoice();show(lastSec,true)});
-        } else {$('#hint').textContent=HINT_SELF;show(lastSec,true)}
+            go.disabled=false;$('#hint').textContent=hintSelf();scoreVoice();show(lastSec,true)});
+        } else {$('#hint').textContent=hintSelf();show(lastSec,true)}
       }
     }
     function scoreVoice(){
@@ -1796,7 +1881,7 @@ function viewFluency(m){
       const e=[...errs].filter(i=>i<endIdx).length,n=endIdx;
       const wcpm=Math.round((n-e)/(sec/60)),accp=Math.round(100*(n-e)/Math.max(1,n));
       const arr=S.flu[p.id]||(S.flu[p.id]=[]);
-      const rec={d:today(),w:wcpm,a:accp,s:Math.round(sec*N/Math.max(1,n)),v:usedVoice?1:0};
+      const rec={d:today(),w:wcpm,a:accp,s:Math.round(sec*N/Math.max(1,n)),v:usedVoice?1:0};if(nikOn())rec.u=1;
       if(isNew){arr.push(rec);award(accp>=95?3:accp>=90?2:1);if(usedVoice)stat('vread',accp>=95)} else if(arr.length) arr[arr.length-1]=rec;
       save();
       const prev=arr.length>1?arr[arr.length-2].w:null;
@@ -1805,19 +1890,28 @@ function viewFluency(m){
         <div class="grade ${g[0]}"><span class="num">${accp}</span><div><b>${g[1]}</b><p class="muted small">ציון הקריאה: אחוז המילים שנקראו נכון. ${g[2]}</p></div></div>
         <div class="res"><div class="tile"><b>${wcpm}</b><span>מילים נכונות לדקה</span></div>
         <div class="tile"><b>${n-e}/${n}</b><span>מילים נכונות</span></div><div class="tile"><b>${Math.round(sec)}</b><span>שניות</span></div></div>
-        <p>${prev==null?'זו הקריאה הראשונה של הקטע. קראו אותו שוב, וראו איך הקריאה משתפרת.':wcpm>prev?`${pick(PRAISE)} שיפור של ${wcpm-prev} מילים לדקה מהקריאה הקודמת.`:'בקריאה הבאה נסו לקרוא קצת יותר ברצף.'}
+        <p>${prev==null?'זו הקריאה הראשונה של הקטע. קראו אותו שוב, וראו איך הקריאה משתפרת.':wcpm>prev?`${pick(PRAISE)} שיפור של ${wcpm-prev} מילים לדקה מהקריאה הקודמת.`:'תודה על המאמץ! בקריאה הבאה נסו לקרוא קצת יותר ברצף.'}${nikOn()?' (הקטע נקרא בלי ניקוד.)':''}
         ${accp<90?' כדאי לתרגל שוב את המילים שסומנו: הקישו עליהן כדי לשמוע אותן.':''}
         ${p.q&&arr.length>=2?' אחרי כמה קריאות כדאי לנסות גם "קריאה מואצת".':''}</p>
         ${usedVoice?`<p class="note">הטעויות סומנו לפי זיהוי דיבור, והוא יכול לטעות: לפעמים הוא "מתקן" מילה שנקראה לא נכון, ולפעמים לא מזהה מילה שנקראה נכון. המבוגר יכול לתקן את הסימון והציון יתעדכן.</p>
           <details class="adult"><summary>מה נשמע</summary><p id="heardTxt" class="read" style="font-size:1.2rem;line-height:1.8"></p></details>`:''}
         <div class="row"><button class="chip" id="fixB" type="button" aria-pressed="${fixing}">תיקון סימונים</button><button class="btn" id="stopMid" type="button">הקריאה נעצרה באמצע?</button>${p.q?'<button class="btn primary" id="askQ" type="button">שאלות הבנה</button>':''}</div>
+        ${missHTML()}
         <div id="qhost"></div>
         ${chart(arr)}</div>`;
       if(usedVoice)$('#heardTxt').textContent=heardF.trim()||'—';
+      $$('.misschip',m).forEach(b=>b.onclick=()=>speak(b.dataset.w));
       $('#fixB').onclick=ev=>{fixing=!fixing;ev.currentTarget.setAttribute('aria-pressed',fixing);
         if(fixing)toast('הקישו על מילה כדי לסמן או לבטל טעות',2600)};
       $('#stopMid').onclick=()=>{picking=true;toast('הקישו על המילה האחרונה שנקראה',2600)};
       if(p.q)$('#askQ').onclick=ev=>{ev.currentTarget.disabled=true;questions(p,$('#qhost'))};
+    }
+
+    function missHTML(){
+      const ws=[...new Set([...errs].filter(i=>i<endIdx).sort((a,b)=>a-b).map(i=>expWords[i]))];
+      if(!ws.length)return '';
+      return `<div class="missbox"><h4>מילים לתרגול</h4><div class="chips">${ws.slice(0,24).map(w=>`<button type="button" class="chip misschip read" data-w="${escH(w)}">${escH(w)}</button>`).join('')}</div>
+        <p class="muted small">הקישו על מילה כדי לשמוע אותה, וקראו אותה בקול שתיים או שלוש פעמים. אחר כך קוראים שוב את כל הקטע.</p></div>`;
     }
 
     /* Accelerated reading: words fade in reading order at the child's own rate (times a factor
@@ -1856,17 +1950,63 @@ function viewFluency(m){
     setMode(mode);
   }
 }
-function chart(arr){
+function chart(arr,cap,lab){
   const a=arr.slice(-8);if(!a.length)return '';
   const W=560,H=200,pad=34,bw=Math.min(54,(W-pad*2)/a.length-14);const max=Math.max(...a.map(x=>x.w),10);
   const xs=i=>W-pad-(i+.5)*((W-pad*2)/a.length);
   const bars=a.map((x,i)=>{const h=Math.round((H-60)*x.w/max);const X=xs(i)-bw/2,Y=H-28-h;
-    return `<rect x="${X}" y="${Y}" width="${bw}" height="${h}" rx="6" fill="${i===a.length-1?'var(--accent)':'var(--accent-soft)'}"/>
+    return `<rect x="${X}" y="${Y}" width="${bw}" height="${h}" rx="6" fill="${x.u?(i===a.length-1?'var(--sun)':'var(--sun-soft)'):(i===a.length-1?'var(--accent)':'var(--accent-soft)')}"/>
     <text x="${xs(i)}" y="${Y-8}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${x.w}</text>
-    <text x="${xs(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)">${i+1+Math.max(0,arr.length-8)}</text>`}).join('');
-  return `<figure style="margin:0"><figcaption class="label">מילים נכונות לדקה בכל קריאה</figcaption>
+    <text x="${xs(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)">${lab?lab(x):i+1+Math.max(0,arr.length-8)}</text>`}).join('');
+  return `<figure style="margin:0"><figcaption class="label">${cap||'מילים נכונות לדקה בכל קריאה'}${a.some(x=>x.u)?' (בכתום: בלי ניקוד)':''}</figcaption>
     <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="גרף מילים לדקה"><line x1="${pad/2}" x2="${W-pad/2}" y1="${H-28}" y2="${H-28}" stroke="var(--line)"/>${bars}</svg></figure>`;
 }
+
+/* ---------- progress monitoring: words correct per minute, week by week ---------- */
+const weekKey=ds=>{const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()-d.getDay());return dkey(d)};
+function weekly(s){
+  const by={};Object.values((s||S).flu).flat().forEach(r=>{if(r&&r.d&&r.w>0&&!r.u)(by[weekKey(r.d)]=by[weekKey(r.d)]||[]).push(r.w)});
+  return Object.keys(by).sort().map(k=>{const a=by[k].sort((x,y)=>x-y),h=a.length>>1;return{k,n:a.length,w:a.length%2?a[h]:Math.round((a[h-1]+a[h])/2)}});
+}
+function trendNote(wk){
+  if(wk.length<4)return `כדי לראות מגמה צריך קריאות בארבעה שבועות שונים לפחות. עד עכשיו: ${wk.length}.`;
+  const n=Math.min(3,wk.length>>1),av=a=>a.reduce((x,y)=>x+y.w,0)/a.length,a=av(wk.slice(0,n)),b=av(wk.slice(-n));
+  const ch=Math.round(100*(b-a)/Math.max(1,a)),weeks=Math.round((new Date(wk[wk.length-1].k)-new Date(wk[0].k))/6048e5);
+  if(ch>=10)return `<b>יש שיפור.</b> בשבועות האחרונים הילד קורא בערך ${ch}% יותר מילים נכונות לדקה מאשר בהתחלה. ממשיכים כך.`;
+  if(weeks>=8&&wk.length>=6)return `<b>כבר ${weeks} שבועות בלי שיפור ברור.</b> כדאי לשנות משהו בתרגול: קטעים קלים יותר, יותר קריאה חוזרת של אותו קטע, ושמיעת הקטע לפני הקריאה. אם גם אחרי זה אין שיפור, כדאי להתייעץ עם איש מקצוע (מאבחן דידקטי או מורה להוראה מתקנת).`;
+  return '<b>עדיין אין שיפור ברור.</b> זה קורה. ממשיכים לתרגל ובודקים שוב בעוד כמה שבועות.';
+}
+/* rapid automatized naming: a check, not an exercise */
+const RAN_SETS={c:{t:'צבעים',items:[['אדום','#D62828'],['כחול','#1D4ED8'],['ירוק','#15803D'],['צהוב','#FACC15'],['שחור','#111111']]},
+  l:{t:'אותיות',items:[['א'],['ל'],['מ'],['ש'],['ר']]}};
+function ranGrid(k){const n=RAN_SETS[k].items.length,out=[];let last=-1;
+  for(let i=0;i<50;i++){let j;do{j=rnd(n)}while(j===last);out.push(j);last=j}return out}
+function ranUI(host,redraw){
+  const list=()=>{const all=(S.ran||[]);
+    host.innerHTML=`<p class="muted small">הילד אומר בקול, מהר ככל שאפשר, את השמות של 50 צבעים או אותיות בטבלה, שורה אחרי שורה, מימין לשמאל. שיום מהיר ואוטומטי הוא אחד הסימנים המוקדמים שמנבאים הצלחה בקריאה. <b>זו בדיקה ולא תרגיל:</b> לא מצאנו מחקר שמראה שתרגול השיום עצמו משפר את הקריאה. מספיק לבדוק פעם בחודש או חודשיים, ולהשוות את הילד לעצמו.</p>
+      <div class="row"><button class="btn" type="button" data-ran="c">בדיקה עם צבעים (מתאים גם לגן)</button><button class="btn" type="button" data-ran="l">בדיקה עם אותיות</button></div>
+      ${all.length?`<div class="bars">${all.slice(-8).reverse().map(r=>{const pr=all.slice(0,all.indexOf(r)).filter(x=>x.k===r.k).pop();
+        return `<div class="barrow"><span>${r.d.split('-').reverse().join('.')} · ${RAN_SETS[r.k].t}</span><span class="muted small">${r.e?r.e+' טעויות':''}${pr?` · ${r.s<pr.s?'מהיר יותר מהבדיקה הקודמת':r.s>pr.s?'איטי יותר מהבדיקה הקודמת':'כמו בבדיקה הקודמת'}`:''}</span><span class="v">${r.s} שניות</span></div>`}).join('')}</div>`:''}`;
+    $$('[data-ran]',host).forEach(b=>b.onclick=()=>run(b.dataset.ran));
+  };
+  function run(k){
+    const set=RAN_SETS[k],g=ranGrid(k);let t0=0,id=null;
+    host.innerHTML=`<p class="muted small"><b>למבוגר:</b> קודם עוברים יחד על חמשת ה${set.t} ובודקים שהילד יודע את השמות. אחר כך לוחצים על "התחלה", והילד אומר את השמות בקול, שורה אחרי שורה. כשהוא מסיים, לוחצים על "סיום".</p>
+      <div class="row" style="justify-content:center">${set.items.map(it=>ranCell(k,it)).join('')}</div>
+      <div class="rangrid${k==='l'?' lt':''}" id="ranG" aria-hidden="true">${g.map(j=>ranCell(k,set.items[j])).join('')}</div>
+      <div class="row" style="justify-content:center"><button class="btn primary lg" id="ranGo" type="button">התחלה</button><span class="timer" id="ranClock">0:00</span><button class="btn" id="ranX" type="button">ביטול</button></div>`;
+    const G=$('#ranG',host);G.classList.add('hide');
+    $('#ranX',host).onclick=()=>{if(id){clearInterval(id);timers.delete(id)}list()};
+    $('#ranGo',host).onclick=e=>{const b=e.currentTarget;
+      if(!t0){t0=Date.now();G.classList.remove('hide');b.textContent='סיום';b.classList.replace('primary','warn');
+        id=every(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#ranClock',host).textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},250);return}
+      clearInterval(id);timers.delete(id);const sec=Math.round((Date.now()-t0)/1000);
+      host.querySelector('.row:last-child').innerHTML=`<span>${sec} שניות. כמה טעויות היו?</span><select id="ranE">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<option>${v}</option>`).join('')}</select><button class="btn primary" id="ranSave" type="button">שמירה</button>`;
+      $('#ranSave',host).onclick=()=>{(S.ran||(S.ran=[])).push({d:today(),k,s:sec,e:Number($('#ranE',host).value)});save();toast('הבדיקה נשמרה');list()}};
+  }
+  list();
+}
+function ranCell(k,it){return k==='c'?`<span class="rc" style="background:${it[1]}"></span>`:`<span class="rl">${it[0]}</span>`}
 
 /* ---------- progress ---------- */
 function viewProgress(m){
@@ -1880,6 +2020,7 @@ function viewProgress(m){
     return `<div class="barrow"><span>${p.title}</span><span class="muted small">${h.length} קריאות מואצות</span><span class="v">${l.w} מ׳/ד׳</span></div>`});
   const weak=Object.entries(S.box).filter(([k,v])=>v===1).map(([k])=>k).filter(k=>/^(syl|w|let|sp):/.test(k)).map(k=>k.split(':')[1]).slice(0,40);
   const flu=[...PASSAGES,{id:'custom',title:'טקסט משלכם'}].filter(p=>(S.flu[p.id]||[]).length);
+  const wk=weekly();
   m.innerHTML=`<header class="vh"><h2>התקדמות: <span id="progName"></span></h2><p>${SYNC.mode==='cloud'?'הנתונים נשמרים בחשבון שלכם, ורק אתם רואים אותם.':'הנתונים נשמרים רק במכשיר הזה ובדפדפן הזה.'} אפשר לעבור לתלמיד אחר מהתפריט שבראש המסך.</p></header>
    <div class="stack">
     <div class="res"><div class="tile"><b>${S.stars}</b><span>כוכבים בסך הכל</span></div><div class="tile"><b>${streak()}</b><span>ימי תרגול ברצף</span></div>
@@ -1888,6 +2029,9 @@ function viewProgress(m){
      ${barsHTML(rows)}</section>
     <section class="desk stack"><h3>צירופים לפי תנועה</h3><p class="muted small">מראה באילו תנועות יש יותר טעויות. תנועה עם דיוק נמוך כדאי לתרגל לבד, בלי לערבב עם תנועות אחרות.</p>
      ${hasV?barsHTML(vrows):'<p class="muted">עוד לא תורגלו צירופים.</p>'}</section>
+    <section class="desk stack"><h3>מעקב שבועי: מילים נכונות לדקה</h3><p class="muted small">בכל שבוע לוקחים את הקריאה האמצעית מכל הקריאות בקצב רגיל, עם ניקוד. כך רואים אם הקריאה משתפרת לאורך זמן. הקטעים שונים ברמתם, ולכן כדאי לקרוא כל שבוע גם קטע חדש, באותה רמה של הקטעים הקודמים.</p>
+     ${wk.length?chart(wk,'מילים נכונות לדקה בכל שבוע',x=>x.k.split('-').slice(1).reverse().join('.'))+`<p>${trendNote(wk)}</p>`:'<p class="muted">עוד לא נקראו קטעים בפעילות השטף.</p>'}</section>
+    <section class="desk stack"><h3>בדיקת שיום מהיר</h3><div id="ranHost" class="stack"></div></section>
     <section class="desk stack"><h3>שטף קריאה</h3>${flu.length?flu.map(p=>`<div class="stack" style="gap:6px"><b>${p.title}</b>${chart(S.flu[p.id])}</div>`).join(''):'<p class="muted">עוד לא נקראו קטעים בפעילות השטף.</p>'}
      ${rapRows.length?`<h3>קריאה מואצת</h3><div class="bars">${rapRows.join('')}</div>`:''}</section>
     <section class="desk stack"><h3>כדאי לחזור על</h3>${weak.length?`<div class="weak">${weak.map(w=>`<span>${w}</span>`).join('')}</div><p class="muted small">אלה פריטים שנקראו בטעות בפעם האחרונה. הם יחזרו בתרגול יותר פעמים, עד שייקראו נכון.</p>`:'<p class="muted">אין כרגע פריטים שנקראו בטעות.</p>'}</section>
@@ -1895,6 +2039,7 @@ function viewProgress(m){
      <div class="row" id="resetBox"><button class="btn" id="reset" type="button">איפוס נתונים</button></div></section>
    </div>`;
   $('#progName').textContent=curKid().name;
+  ranUI($('#ranHost'));
   $('#reset').onclick=()=>{$('#resetBox').innerHTML='<span class="small">בטוחים?</span><button class="btn warn" id="r2" type="button">כן, למחוק</button><button class="btn" id="r3" type="button">ביטול</button>';
     $('#r3').onclick=()=>viewProgress(m);
     $('#r2').onclick=()=>{const k=curKid(),st=S.settings;k.st=fresh();k.st.settings=st;S=k.st;save();renderStars();toast('הנתונים נמחקו');viewProgress(m)}};
@@ -2514,7 +2659,7 @@ function viewAbout(m){
     <li><b>תנועות בעברית:</b> מחקרים על קוראים מתקשים בעברית מצאו שקריאה מנוקדת מעמיסה עליהם יותר, ושאצל חלקם הקושי העיקרי הוא דווקא בתנועות. לכן עמוד ההתקדמות מראה את הדיוק בכל תנועה בנפרד, כדי לדעת מה לתרגל.<div class="cite">${L('https://researchers.mq.edu.au/en/publications/vowel-letter-dyslexia/','Khentov-Kraus & Friedmann, 2018')}; ${L('https://education.biu.ac.il/en/node/1328','Schiff')}</div></li>
     <li><b>כתיבה מחזקת קריאה:</b> מטא־אנליזה של 53 מחקרים מצאה שהוראת כתיבה (איות) שיפרה גם את הקריאה וגם את המודעות הפונולוגית. כשכותבים, חייבים לשים לב לכל אות ולסדר שלה. לכן נוסף שלב "כתיבה", עם אותיות מסיחות שנשמעות או נראות דומות.<div class="cite">${L('https://link.springer.com/10.1007/s11145-014-9517-0','Graham & Santangelo, 2014')}; ${L('https://cris.haifa.ac.il/en/publications/spelling-as-a-self-teaching-mechanism-in-orthographic-learning/','Shahar-Yames & Share, 2008')}</div></li>
     <li><b>כל מילה שהילד מפענח בעצמו מלמדת אותו את צורתה.</b> לכן התוכנה מבקשת מהילד לקרוא בעצמו ולבחור תמונה, במקום להשמיע לו את המילה מראש.<div class="cite">Share, 1995</div></li>
-    <li><b>קריאה חוזרת</b> של אותו קטע, עם משוב, משפרת את השטף וגם את ההבנה.<div class="cite">Therrien, 2004 (מטא־אנליזה)</div></li>
+    <li><b>קריאה חוזרת</b> של אותו קטע, עם משוב, משפרת את השטף. שמיעת הקטע לפני הקריאה הייתה מהדרכים היעילות ביותר. לכן אפשר לשמוע כל קטע לפני שקוראים אותו לבד.<div class="cite">${L('https://pmc.ncbi.nlm.nih.gov/articles/PMC5097019/','Stevens, Walker & Vaughn, 2017')}; ${L('https://doi.org/10.1177/0022219415605194','Lee & Yoon, 2017')} (מטא־אנליזות)</div></li>
     <li><b>קריאה מואצת:</b> תוכנית שפותחה בישראל, שבה המילים נעלמות לפי סדר הקריאה בקצב שנקבע לפי הקורא עצמו, ואחר כך עונים על שאלות הבנה. בניסוי עם 89 ילדים מתקשים, דוברי עברית ואנגלית, ארבעה שבועות של אימון שיפרו את מהירות הקריאה ואת ההבנה. נמצא שגם היעלמות איטית מהקצב של הילד עדיין עוזרת. בתוכנה הקצב מתחיל בקצב של הילד, עולה ב־5% כשכל התשובות נכונות, ויורד כשההבנה נפגעת.<div class="cite">${L('https://cris.haifa.ac.il/en/publications/reading-improvement-in-english-and-hebrew-speaking-children-with-/','Horowitz-Kraus, Breznitz et al., 2014')}; ${L('https://www.frontiersin.org/articles/10.3389/fpsyg.2024.1394579/full','Frontiers in Psychology, 2024')}</div></li>
     <li><b>שורשים ומשפחות מילים:</b> תוכנית של 12 שבועות לקוראים מתקשים בכיתה ה׳, שלימדה לזהות, לפרק ולבנות מילים לפי המבנה שלהן, שיפרה את דיוק הקריאה ואת ההבנה. לכן נוסף שלב "שורשים".<div class="cite">${L('https://econpapers.repec.org/RePEc:taf:vjerxx:v:112:y:2019:i:3:p:357-366','Vaknin-Nusbaum & Raveh, 2019')}</div></li>
     <li><b>שורות קצרות:</b> קריאה עם מעט מילים בכל שורה הגבירה את מהירות הקריאה של קוראים מתקשים ב־27% והפחיתה מאוד את החזרות של העין אחורה, בלי לפגוע בהבנה. לכן נוספה בהגדרות האפשרות לקבוע רוחב שורה.<div class="cite">${L('https://pmc.ncbi.nlm.nih.gov/articles/PMC3776763','Schneps et al., 2013')}</div></li>
@@ -2524,10 +2669,24 @@ function viewAbout(m){
     <li><b>חזרה מרווחת:</b> פריט שנקרא בטעות חוזר מהר, ופריט שנקרא נכון כמה פעמים חוזר לעתים רחוקות יותר.</li>
    </ul>
    <h3>לימוד קריאה מההתחלה</h3>
-   <p>השיעורים בנויים לפי הסדר המקובל בחדר: קודם כל האותיות עם קָמַץ ופַּתָּח, ואחר כך שאר התנועות, אחת אחרי השנייה, וקוראים יחד בניגון "קָמַץ בֵּית בָּ". לסדר הזה הוספנו את מה שהמחקר מצא שעוזר: הוראה מפורשת ושיטתית של הקשר בין אות לצליל, מעט אותיות חדשות בכל שיעור, אותיות דומות שנלמדות בשיעורים רחוקים, מילים ומשפטים שבנויים רק ממה שכבר נלמד, כתיבת האות באצבע, חזרה על מה שנלמד קודם בכל שיעור, ומעבר לשיעור הבא רק אחרי הצלחה של 80 אחוז לפחות. בכל שיעור ארבעה חלקים: המבוגר מראה ואומר, קוראים יחד, הילד מקשיב ובוחר, והילד קורא לבד.</p>
+   <p>השיעורים בנויים לפי הסדר המקובל בחדר: קודם כל האותיות עם קָמַץ ופַּתָּח, ואחר כך שאר התנועות, אחת אחרי השנייה, וקוראים יחד בניגון "קָמַץ בֵּית בָּ". לסדר הזה הוספנו את מה שהמחקר מצא שעוזר: הוראה מפורשת ושיטתית של הקשר בין אות לצליל, מעט אותיות חדשות בכל שיעור, אותיות דומות שנלמדות בשיעורים רחוקים, מילים ומשפטים שבנויים רק ממה שכבר נלמד, כתיבת האות באצבע, חזרה על מה שנלמד קודם בכל שיעור, ומעבר לשיעור הבא רק אחרי הצלחה של 80 אחוז לפחות. בכל שיעור חמישה חלקים: המבוגר מראה ואומר, קוראים יחד, הילד מקשיב ובוחר, הילד קורא לבד, והילד כותב את מה ששמע.</p>
+   <h3>מסקנות מסקירת המחקר, ומה שינינו בעקבותיהן</h3>
+   <p>בדקנו סקירות ומטא־אנליזות עדכניות על דיסלקציה ועל ילדים שמתקשים בקריאה. אלה המסקנות העיקריות, ומה נוסף לתוכנה בעקבותיהן:</p>
+   <ul>
+    <li><b>מתחילים מוקדם.</b> התערבות בכיתה א׳ וב׳ השפיעה בערך פי שניים מאשר בכיתה ג׳. לכן התוכנה ממליצה לילדי גן וכיתה א׳ להתחיל בשיעורי הקריאה.<div class="cite">${L('https://pmc.ncbi.nlm.nih.gov/articles/PMC9164258/','Lovett et al., 2017')}</div></li>
+    <li><b>קריאה וכתיבה יחד.</b> סקירה של 14 מטא־אנליזות מצאה שהוראה מפורשת ושיטתית, אחד על אחד או בקבוצה קטנה, היא העיקר, ושילוב של קריאה וכתיבה נראה מבטיח. <i>נוסף:</i> שלב "כתיבה" בכל שיעור: הילד שומע צירוף ובונה אותו מאות ומתנועה.<div class="cite">${L('https://pmc.ncbi.nlm.nih.gov/articles/PMC10321535/','Al Otaiba et al., 2023')}</div></li>
+    <li><b>משוב מפורש.</b> במחקר על 525 ילדי כיתה א׳, תוכנה שהקשיבה לקריאה שיפרה את הדיוק, ומשוב שמראה בדיוק איזו מילה נקראה לא נכון עזר יותר בקריאת משפטים. <i>נוסף:</i> בקריאת משפט בשיעורים, המילים שלא נשמעו נכון מסומנות, ואחרי קריאת קטע מופיעה רשימת "מילים לתרגול" שאפשר לשמוע.<div class="cite">${L('https://pmc.ncbi.nlm.nih.gov/articles/PMC13526040/','Bai et al., 2026')}</div></li>
+    <li><b>שמיעה לפני קריאה.</b> <i>נוסף:</i> כפתור "האזנה לקטע לפני הקריאה". הקטע מוקרא בקול ביטוי אחרי ביטוי, והמילים מודגשות בזמן ההקראה.<div class="cite">${L('https://doi.org/10.1177/0022219415605194','Lee & Yoon, 2017')}</div></li>
+    <li><b>מעקב קבוע אחרי ההתקדמות.</b> <i>נוסף:</i> בעמוד ההתקדמות יש גרף שבועי של מילים נכונות לדקה, עם הערכה אם יש שיפור. אם אין שיפור ברור במשך שמונה שבועות, התוכנה מציעה לשנות את התרגול ולהתייעץ עם איש מקצוע.<div class="cite">${L('https://pmc.ncbi.nlm.nih.gov/articles/PMC6247899/','Wanzek et al., 2018')}</div></li>
+    <li><b>שיום מהיר מנבא קושי.</b> מודעות פונולוגית, ידיעת האותיות ושיום מהיר הם הסימנים המוקדמים העיקריים. <i>נוסף:</i> בדיקת שיום מהיר של צבעים או אותיות, בעמוד ההתקדמות. זו בדיקה ולא תרגיל, ומשווים את הילד לעצמו.<div class="cite">${L('https://pmc.ncbi.nlm.nih.gov/articles/PMC4538787/','Hulme & Snowling, 2015')}; ${L('https://doi.org/10.31234/osf.io/ju9e4','McWeeny et al.')}</div></li>
+    <li><b>המעבר לכתב בלי ניקוד.</b> בעברית עוברים בסביבות כיתה ג׳ לטקסט לא מנוקד, ושם ידע על שורשים ומשקלים חשוב מאוד. <i>נוסף:</i> קריאת קטעים בלי ניקוד, כשהקשה על מילה מראה את הניקוד שלה. זה מתאים גם להכנה לקריאת גמרא.<div class="cite">${L('https://pmc.ncbi.nlm.nih.gov/articles/PMC3899085/','Bar-Kochva & Breznitz, 2014')}; ${L('https://doi.org/10.1007/s11881-012-0078-0','Schiff, Katzir & Shoshan, 2013')}</div></li>
+    <li><b>הצד הרגשי.</b> אצל ילדים שמתקשים בקריאה נמצאו יותר חרדה ועצבות מאשר אצל בני גילם. <i>נוסף:</i> אחרי רבע שעה של תרגול התוכנה מציעה הפסקה, והמשוב משבח את המאמץ.<div class="cite">${L('https://doi.org/10.1016/j.cpr.2018.09.002','Francis et al., 2019')}</div></li>
+    <li><b>מה לא הוספנו:</b> שקפים צבעוניים, אימון עיניים, וגופנים מיוחדים כטיפול. ניסויים מבוקרים לא מצאו שהם עוזרים לקריאה.<div class="cite">${L('https://doi.org/10.1542/peds.2011-0314','Ritchie et al., 2011')}; ${L('https://doi.org/10.1542/peds.2010-3670','Handler & Fierson, 2011')}; ${L('https://pmc.ncbi.nlm.nih.gov/articles/PMC5629233/','Wery & Diliberto, 2017')}</div></li>
+   </ul>
    <h3>איך לתרגל</h3>
    <ul>
-    <li>10 עד 15 דקות ביום עדיפות על שעה אחת בשבוע.</li>
+    <li>10 עד 15 דקות ביום עדיפות על שעה אחת בשבוע. אחרי רבע שעה התוכנה מציעה הפסקה.</li>
+    <li>פעם בשבוע קוראים קטע חדש, כדי שהמעקב השבועי יראה את ההתקדמות האמיתית.</li>
     <li>הילד קורא בקול, והמבוגר מסמן בהגינות. לא מסמנים "נכון" כדי לעודד.</li>
     <li>משבחים על המאמץ ועל השיפור, ולא רק על התוצאה.</li>
     <li>עוברים לשלב הבא כשהדיוק עובר 90 אחוז. בשטף משווים את הילד לעצמו, מקריאה לקריאה.</li>
